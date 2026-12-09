@@ -6,7 +6,7 @@ import { useSettings, usePinyinVisible } from '../../context/SettingsContext';
 import { useWordDetails } from '../../dictionary/useWordDetails';
 import { isPunctuation } from '../../utils/punctuation';
 import { pictureBookPages, tokenKey } from '../../utils/storyPages';
-import type { PagePiece } from '../../utils/storyPages';
+import type { PagePiece, StoryPage } from '../../utils/storyPages';
 import { WordToken } from './WordToken';
 import { WordLine } from './WordLine';
 import { toPlaybackRate } from '../../utils/rate';
@@ -55,14 +55,14 @@ interface PictureBookProps {
 /**
  * The picture-book reader: one picture and three lines per page.
  *
- * There is no player bar: ← / → (or a tap on the right / left half of the
+ * The only bar is a slider through this page's audio. ← / → (or a tap on the right / left half of the
  * picture) step to the next / previous word and say it; twice turns the page,
  * as does a swipe. Space reads on from the highlighted word and pauses. Hold ↑ to see the pinyin and English of the word being read;
  * press ↑ twice to see them for the whole sentence (↑ again or Esc hides them).
  */
 export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDisabled, onWordClick }) => {
   const {
-    activeSentenceId, activeWord, isPlaying, hasAudioSource,
+    activeSentenceId, activeWord, isPlaying, hasAudioSource, currentTime,
     seekTo, playFrom,
   } = useAudioPlayer();
   const { settings } = useSettings();
@@ -408,7 +408,61 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
         </article>
       </div>
 
+      {!hidden && hasAudioSource && (
+        <PageSlider
+          page={page}
+          currentTime={currentTime}
+          onSeek={time => {
+            turnedTo.current = null;
+            seekTo(time);
+          }}
+        />
+      )}
     </>
+  );
+};
+
+interface PageSliderProps {
+  page: StoryPage;
+  currentTime: number;
+  onSeek: (time: number) => void;
+}
+
+/** Bottom bar: a slider through this page's stretch of the recording. */
+const PageSlider: React.FC<PageSliderProps> = ({ page, currentTime, onSeek }) => {
+  const span = Math.max(0.01, page.end - page.start);
+  const within = Math.min(Math.max(currentTime - page.start, 0), span);
+  const pct = (within / span) * 100;
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  return (
+    <div data-testid="page-bar" className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
+      <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3 text-[11px] tabular-nums text-slate-400">
+        <span className="w-8 text-right">{fmt(within)}</span>
+        <div className="relative flex-1 h-6 flex items-center">
+          <div className="absolute inset-x-0 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700" />
+          <div className="absolute left-0 h-1.5 rounded-full bg-amber-500" style={{ width: `${pct}%` }} />
+          <div
+            className="absolute w-3.5 h-3.5 -ml-[7px] rounded-full bg-white border-2 border-amber-500 shadow"
+            style={{ left: `${pct}%` }}
+          />
+          <input
+            type="range"
+            aria-label="本页进度"
+            min={0}
+            max={span}
+            step="any"
+            value={within}
+            tabIndex={-1}
+            onChange={e => onSeek(page.start + Number(e.target.value))}
+            // Let go of focus, so ← / → and Space keep working on the page.
+            onPointerUp={e => e.currentTarget.blur()}
+            className="absolute inset-0 w-full opacity-0 cursor-pointer"
+          />
+        </div>
+        <span className="w-8">{fmt(span)}</span>
+      </div>
+    </div>
   );
 };
 

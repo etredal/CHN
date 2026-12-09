@@ -20,12 +20,13 @@ test.describe('Picture-book reader', () => {
     await expect(page.getByTestId('story-page')).toBeVisible();
   });
 
-  test('each page is a picture and three lines of text, with no player bar', async ({ page }) => {
+  test('each page is a picture and three lines of text, with only a slider below', async ({ page }) => {
     const pageEl = page.getByTestId('story-page');
     const count = page.getByTestId('page-count');
     await expect(pageEl.locator('img')).toBeVisible();
     await expect(count).toHaveText(/^1 \/ \d+$/);
-    // No player bar of either kind.
+    // No player buttons: just this page's slider.
+    await expect(page.getByTestId('page-bar').getByRole('slider')).toBeAttached();
     await expect(page.locator('button[title="Next Sentence"]')).toHaveCount(0);
     await expect(page.locator('button[title="Play"]')).toHaveCount(0);
 
@@ -109,6 +110,21 @@ test.describe('Picture-book reader', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(count).toHaveText(/^1 \//);
     await expect(spoken).toHaveCount(1);
+  });
+
+  test('the slider moves through the page; ← / → still work after using it', async ({ page }) => {
+    const spoken = page.locator('.word-token.is-spoken');
+    const bar = page.getByTestId('page-bar');
+    const box = (await bar.getByRole('slider').boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height / 2);
+    await expect(spoken).toHaveCount(1);
+    const mid = await spoken.innerText();
+    expect(mid).not.toBe(sentences[0].tokens[0].text);
+    await expect(page.locator('audio[data-testid="audio-player"]')).toHaveJSProperty('paused', true);
+    // Focus left the slider, so → steps on from there.
+    await page.keyboard.press('ArrowRight');
+    await expect(spoken).not.toHaveText(mid);
+    await expect(page.getByTestId('page-count')).toHaveText(/^1 \//);
   });
 
   test('speed is set in the reading settings; 1x is 0.6 of the recording', async ({ page }) => {
