@@ -18,15 +18,15 @@ test.describe('Picture-book reader', () => {
     await expect(page.getByTestId('story-page')).toBeVisible();
   });
 
-  test('each page is a picture and three lines of text, with only a slider below', async ({ page }) => {
+  test('each page is a picture and three lines of text, with a play button and slider below', async ({ page }) => {
     const pageEl = page.getByTestId('story-page');
     const count = page.getByTestId('page-count');
     await expect(pageEl.locator('img')).toBeVisible();
     await expect(count).toHaveText(/^1 \/ \d+$/);
-    // No player buttons: just this page's slider.
+    // Play / pause and this page's slider (not the full player).
     await expect(page.getByTestId('page-bar').getByRole('slider')).toBeAttached();
+    await expect(page.getByTestId('page-bar').locator('button[title="Play"]')).toBeVisible();
     await expect(page.locator('button[title="Next Sentence"]')).toHaveCount(0);
-    await expect(page.locator('button[title="Play"]')).toHaveCount(0);
 
     // Every page is three lines, except perhaps the last of each act; and
     // reading all the pages gives the whole story, in order.
@@ -158,14 +158,44 @@ test.describe('Picture-book reader', () => {
       await expect(page.getByTestId('page-count')).toHaveText(/^2 \//);
     });
 
-    test('Space reads on and carries on to the next page; Space again pauses', async ({ page }) => {
+    test('reading on stops after the last word of the page and lights up Next', async ({ page }) => {
+      const audio = page.locator('audio[data-testid="audio-player"]');
+      const paused = () => audio.evaluate(a => (a as HTMLAudioElement).paused);
+      const next = page.getByRole('button', { name: '下一页' });
+      const lastWord = page.locator('[data-testid="page-text"] .word-token').last();
       // Once the story's recording is attached to the player.
-      await expect(page.locator('audio[data-testid="audio-player"]')).toHaveAttribute('src', /hsk5_night_train/);
+      await expect(audio).toHaveAttribute('src', /hsk5_night_train/);
       await page.keyboard.press('Space');
       await expect(page.locator('.word-token.is-spoken')).toHaveCount(1);
-      await expect(page.getByTestId('page-count')).toHaveText(/^2 \//, { timeout: 10000 });
+      await expect(next).not.toHaveAttribute('data-highlight');
+
+      // Stops on the page's last word, still on page 1, with Next lit up.
+      await expect.poll(paused, { timeout: 15000 }).toBe(true);
+      await expect(page.getByTestId('page-count')).toHaveText(/^1 \//);
+      await expect(lastWord).toHaveClass(/is-spoken/);
+      await expect(next).toHaveAttribute('data-highlight', 'true');
+
+      // Next turns the page and reads on.
+      await next.tap();
+      await expect(page.getByTestId('page-count')).toHaveText(/^2 \//);
+      await expect.poll(paused).toBe(false);
+      await expect(next).not.toHaveAttribute('data-highlight');
+      // The play button pauses.
+      await page.getByTestId('page-bar').locator('button[title="Pause"]').tap();
+      await expect.poll(paused).toBe(true);
+    });
+
+    test('Space at the end of a page reads on from the next page', async ({ page }) => {
+      const audio = page.locator('audio[data-testid="audio-player"]');
+      const paused = () => audio.evaluate(a => (a as HTMLAudioElement).paused);
+      await expect(audio).toHaveAttribute('src', /hsk5_night_train/);
       await page.keyboard.press('Space');
-      await expect.poll(() => page.locator('audio[data-testid="audio-player"]').evaluate(a => (a as HTMLAudioElement).paused)).toBe(true);
+      await expect.poll(paused).toBe(false);
+      await expect.poll(paused, { timeout: 15000 }).toBe(true);
+      await expect(page.getByRole('button', { name: '下一页' })).toHaveAttribute('data-highlight', 'true');
+      await page.keyboard.press('Space');
+      await expect(page.getByTestId('page-count')).toHaveText(/^2 \//);
+      await expect.poll(paused).toBe(false);
     });
   });
 
@@ -198,7 +228,19 @@ test.describe('Picture-book reader', () => {
     await expect(gloss).toHaveCount(0);
   });
 
-  test('while reading on, holding ↑ pauses on the word; letting go reads on', async ({ page }) => {
+  test('→ on the last word of a page lights up Next instead of turning', async ({ page }) => {
+    const words = page.locator('[data-testid="page-text"] .word-token');
+    const n = await words.evaluateAll(els => els.filter(el => el.textContent && !/^[，。、：；！？“”]$/.test(el.textContent)).length);
+    for (let i = 0; i < n; i++) await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.word-token.is-spoken')).toHaveCount(1);
+    const next = page.getByRole('button', { name: '下一页' });
+    await expect(next).not.toHaveAttribute('data-highlight');
+    await page.keyboard.press('ArrowRight');
+    await expect(next).toHaveAttribute('data-highlight', 'true');
+    await expect(page.getByTestId('page-count')).toHaveText(/^1 \//);
+  });
+
+  test('while reading on, holding ↑ finishes the word then stops; letting go reads on', async ({ page }) => {
     const audio = page.locator('audio[data-testid="audio-player"]');
     const paused = () => audio.evaluate(a => (a as HTMLAudioElement).paused);
     await expect(audio).toHaveAttribute('src', /hsk5_night_train/);
@@ -206,11 +248,13 @@ test.describe('Picture-book reader', () => {
     await expect(page.locator('.word-token.is-spoken')).toHaveCount(1);
     await expect.poll(paused).toBe(false);
 
+    const before = await page.locator('.word-token.is-spoken').innerText();
     await page.keyboard.down('ArrowUp');
     await expect(page.getByTestId('word-gloss')).toHaveCount(1);
     await expect.poll(paused).toBe(true);
-    // The gloss is over the word being read.
+    // It stopped at the end of the word being read, not into the next one.
     const spoken = await page.locator('.word-token.is-spoken').innerText();
+    expect(spoken).toBe(before);
     await expect(page.locator('.word-token.is-spoken').locator('xpath=..').getByTestId('word-gloss')).toHaveCount(1);
     await page.waitForTimeout(600);
     expect(await page.locator('.word-token.is-spoken').innerText()).toBe(spoken);

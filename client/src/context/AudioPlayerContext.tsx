@@ -23,6 +23,11 @@ interface AudioPlayerContextType {
   play: () => void;
   pause: () => void;
   togglePlay: () => void;
+  /**
+   * Pause once playback reaches `time` (seconds), e.g. the end of a word or
+   * a page; null cancels. Pausing by hand also cancels it.
+   */
+  stopAt: (time: number | null) => void;
   seekTo: (timeSeconds: number) => void;
   seekToSentence: (sentence: Sentence) => void;
   /** Whether `sentenceId` is part of the loaded story (titles and headings aren't). */
@@ -62,6 +67,22 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const activeWordRef = useRef<ActiveWord | null>(null);
   /** A seek waiting for the recording to be ready (see whenReady). */
   const pendingSeekRef = useRef<(() => void) | null>(null);
+  /** See stopAt. */
+  const stopAtRef = useRef<number | null>(null);
+  const stopAt = useCallback((time: number | null) => {
+    stopAtRef.current = time;
+  }, []);
+  /** Pause if playback has reached the stop point, landing exactly on it. */
+  const checkStop = (audio: HTMLAudioElement): boolean => {
+    const stop = stopAtRef.current;
+    if (stop === null || audio.paused || audio.currentTime < stop) return false;
+    stopAtRef.current = null;
+    audio.pause();
+    // Frames can come late (a busy or background tab): don't leave it
+    // part-way into the next word.
+    audio.currentTime = stop;
+    return true;
+  };
 
   // Update playback speed whenever settings change
   useEffect(() => {
@@ -153,6 +174,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (isLoopingSentence && cur && audio.currentTime >= cur.endTime) {
         audio.currentTime = cur.startTime;
       }
+      checkStop(audio);
       syncToTime(audio.currentTime);
       frame = requestAnimationFrame(tick);
     };
@@ -173,6 +195,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (src && audio.readyState >= HTMLMediaElement.HAVE_METADATA) saveTime(src, audio.currentTime, audio.duration);
     };
     const onTimeUpdate = () => {
+      if (checkStop(audio)) syncToTime(audio.currentTime);
       setCurrentTime(audio.currentTime);
       if (!audio.paused && Date.now() - lastSaved > 3000) {
         lastSaved = Date.now();
@@ -222,6 +245,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [syncToTime]);
 
   const pause = useCallback(() => {
+    stopAtRef.current = null;
     speechService.stop();
     if (audioRef.current) {
       audioRef.current.pause();
@@ -390,6 +414,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
         play,
         pause,
         togglePlay,
+        stopAt,
         seekTo,
         seekToSentence,
         isStorySentence,

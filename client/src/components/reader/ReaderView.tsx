@@ -201,6 +201,8 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
         return;
       }
       if (e.code !== 'Space' || e.repeat) return;
+      // The picture book handles Space itself (it stops at the end of a page).
+      if (pictureBook && activeTab === 'text') return;
       if (el?.closest('button, [role="button"]')) return;
       e.preventDefault();
       togglePlay();
