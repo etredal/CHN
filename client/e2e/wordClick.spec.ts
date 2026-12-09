@@ -65,6 +65,20 @@ test.describe('Reader word lookup', () => {
     await expect(page.getByText('标准发音')).toBeVisible();
   });
 
+  test('clicking a word plays its own recording straight away', async ({ page }) => {
+    const token = spokenTokens[WORD_INDEX];
+    const word = page.locator('.story-sentence .word-token').nth(WORD_INDEX);
+    await word.scrollIntoViewIfNeeded();
+    await expect(word).toHaveText(token.text);
+    await word.click();
+
+    await expect.poll(() => page.evaluate(() => window.__plays.filter(p => !p.story).length)).toBe(1);
+    const clip = await page.evaluate(() => window.__plays.find(p => !p.story)!);
+    expect(clip.src).toMatch(new RegExp(`/${wordAudio.url}$`));
+    expect(clip.at).toBeCloseTo(wordAudio.clips[token.text][0], 2);
+    expect(await page.evaluate(() => window.__plays.filter(p => p.story).length)).toBe(0);
+  });
+
   for (const [label, slow] of [['标准发音', false], ['慢速 (0.6x)', true]] as const) {
     test(`"${label}" plays the word's own recording`, async ({ page }) => {
       const token = spokenTokens[WORD_INDEX];
@@ -72,6 +86,11 @@ test.describe('Reader word lookup', () => {
       await word.scrollIntoViewIfNeeded();
       await expect(word).toHaveText(token.text);
       await word.click();
+
+      // Tapping the word already said it once; count only the button's play.
+      await expect.poll(() => page.evaluate(() => window.__plays.filter(p => !p.story).length)).toBe(1);
+      await expect.poll(() => page.evaluate(() => window.__pauses.filter(p => !p.story).length)).toBeGreaterThan(0);
+      await page.evaluate(() => { window.__plays = []; window.__pauses = []; });
 
       await page.getByRole('button', { name: label }).click();
 
@@ -89,8 +108,10 @@ test.describe('Reader word lookup', () => {
       expect(clip.rate).toBe(1);
 
       // ...and stops at the end of the word.
-      await expect.poll(() => page.evaluate(() => window.__pauses.filter(p => !p.story).length)).toBeGreaterThan(0);
-      const stoppedAt = await page.evaluate(() => window.__pauses.filter(p => !p.story)[0].at);
+      // (The last pause: starting a clip also re-pauses the tap's earlier one.)
+      await expect.poll(() => page.evaluate(() => window.__pauses.filter(p => !p.story).at(-1)?.at ?? 0))
+        .toBeGreaterThanOrEqual(expected.end - 0.05);
+      const stoppedAt = await page.evaluate(() => window.__pauses.filter(p => !p.story).at(-1)!.at);
       expect(stoppedAt).toBeGreaterThanOrEqual(expected.end - 0.05);
       expect(stoppedAt).toBeLessThan(expected.end + 0.15);
 
@@ -108,6 +129,7 @@ test.describe('Reader word lookup', () => {
     await page.mouse.click(5, 5); // backdrop closes the drawer
     await page.getByText('返回文库').click();
     await page.getByRole('button', { name: /生词本/ }).first().click();
+    await page.evaluate(() => { window.__plays = []; window.__pauses = []; });
 
     await page.locator('button[title="Speak Word"]').first().click();
     await expect.poll(() => page.evaluate(() => window.__plays.filter(p => !p.story).length)).toBe(1);

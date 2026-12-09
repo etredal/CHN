@@ -24,6 +24,7 @@ import { PinyinToggle } from '../common/PinyinToggle';
 import { categoryZh } from '../../utils/labels';
 import { paginate } from '../../utils/paginate';
 import { getSavedTime } from '../../utils/readingProgress';
+import { pronounceWord, wordAudioSources } from '../../utils/pronounce';
 
 // Characters per page: a screen or so on a desktop, a few screens on a phone
 // (where a swipe or the floating page pill turns the page).
@@ -215,6 +216,9 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
     // Looking a word up shouldn't talk over it: pause the story and leave the
     // playback position where it is.
     pause();
+    // Say the word straight away. Started here, inside the tap, so phones
+    // that only allow audio from a user gesture still play it.
+    pronounceWord(token.text, wordAudioSources(token.text, story.wordAudio));
     setSelectedWord(token);
     setSelectedSentence(sentenceContext || null);
   };
