@@ -19,8 +19,6 @@ const PICTURE_BOOK: Record<string, { sectionImages: string[] }> = {
   hsk6_school_611: { sectionImages: pictures('hsk6_school_611', 'part', 12) },
 };
 
-export const isPictureBook = (storyId: string): boolean => storyId in PICTURE_BOOK;
-
 /** The words of one sentence that fall on a page: tokens [from, to). */
 export interface PagePiece {
   sentence: Sentence;
