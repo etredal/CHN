@@ -1,13 +1,13 @@
 /* Service worker for 杜中文. Generated at build time by vite.config.ts, which
    fills in the build version and the list of app-shell files to precache. */
-const VERSION = 'a3ea9c710156';
+const VERSION = '2cd220e403bf';
 const SHELL_CACHE = `shell-${VERSION}`;
 const RUNTIME_CACHE = 'runtime-v1';
 const MEDIA_CACHE = 'media-v1';
 const PRECACHE = [
   "./",
   "index.html",
-  "assets/index-8oy4VmPi.js",
+  "assets/index-BiSfmTHI.js",
   "assets/hsk5_digital_nomads-DuTpizf-.js",
   "assets/hsk5_hometown-DRydOxqZ.js",
   "assets/hsk5_night_train-MIRR9cNG.js",
