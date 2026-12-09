@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { LongStory, Sentence, WordToken as IWordToken } from '../../types';
 import { useAudioPlayer } from '../../context/AudioPlayerContext';
 import { useSettings, usePinyinVisible } from '../../context/SettingsContext';
@@ -37,6 +37,9 @@ const MAX_TEXT_WIDTH = 672;
 const SWIPE_MIN_PX = 60;
 const SWIPE_MAX_MS = 700;
 
+/** Stop this long before a word's end, so the highlight stays on that word. */
+const STOP_EARLY_S = 0.03;
+
 /** How long to wait for a page turn's seek before following the audio again. */
 const SEEK_WAIT_MS = 3000;
 
@@ -69,7 +72,7 @@ interface PictureBookProps {
 export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDisabled, onWordClick }) => {
   const {
     activeSentenceId, activeWord, isPlaying, hasAudioSource, currentTime,
-    seekTo, playFrom, play, pause,
+    seekTo, playFrom, play, pause, stopAt,
   } = useAudioPlayer();
   const { settings } = useSettings();
   const showPinyin = usePinyinVisible();
@@ -152,6 +155,9 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   /** Turn to a page and move the audio to its start (still playing if it was). */
   const goToPage = (next: number) => {
     if (next < 0 || next >= pages.length) return;
+    // The old page's stop point is behind the new page: don't let it pause there.
+    stopAt(null);
+    setPageDone(false);
     // Already there (e.g. a word step moved onto it): just go to its start.
     if (next !== pageIndex) {
       setTurn(next > pageIndex ? 'next' : 'prev');
@@ -171,6 +177,61 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   }, [story]);
   const wordIndex = useMemo(() => new Map(words.map((w, i) => [tokenKey(w.sentence.id, w.tokenIndex), i])), [words]);
 
+  /** When words[i] has been said: the next word's start, or its sentence's end. */
+  const wordEnd = (i: number): number => {
+    const word = words[i];
+    const next = words[i + 1];
+    const token = word.sentence.tokens[word.tokenIndex];
+    return Math.min(next?.sentence === word.sentence ? next.start : word.sentence.endTime, token.endTime ?? Infinity);
+  };
+  const pageNumberNow = pages.indexOf(page);
+  /** The index (in `words`) of the last word on this page. */
+  const lastWordOnPage = useMemo(() => {
+    for (let p = page.pieces.length - 1; p >= 0; p--) {
+      const { sentence, from, to } = page.pieces[p];
+      for (let t = to - 1; t >= from; t--) {
+        const i = wordIndex.get(tokenKey(sentence.id, t));
+        if (i !== undefined) return i;
+      }
+    }
+    return -1;
+  }, [page, wordIndex]);
+  const currentWordIndex = activeWord ? wordIndex.get(tokenKey(activeWord.sentenceId, activeWord.tokenIndex)) : undefined;
+  const isLastPage = pageNumberNow === pages.length - 1;
+
+  // Reading on stops after the page's last word; the next-page button then
+  // lights up (as it does for → on the last word).
+  const [pageDone, setPageDone] = useState(false);
+  const pageStop = lastWordOnPage >= 0 && !isLastPage ? wordEnd(lastWordOnPage) - STOP_EARLY_S : null;
+  useEffect(() => {
+    if (isPlaying && glossRef.current === 'none') stopAt(pageStop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, pageStop]);
+  // Reading on just stopped: if it was on the page's last word, the page is done.
+  const wasReading = useRef(false);
+  useEffect(() => {
+    if (isPlaying) {
+      wasReading.current = true;
+      setPageDone(false);
+      return;
+    }
+    if (wasReading.current && pageStop !== null && currentWordIndex === lastWordOnPage) setPageDone(true);
+    wasReading.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying]);
+
+  /** Space and the play button: read on, or pause; at the end of a page, go on to the next. */
+  const togglePlaying = () => {
+    if (isPlaying) {
+      pause();
+    } else if (pageDone && !isLastPage) {
+      goToPage(pageNumberNow + 1);
+      play();
+    } else {
+      play();
+    }
+  };
+
   // Fetch the word recordings now, so the first → speaks at once.
   useEffect(() => preloadWordAudio(story.wordAudio), [story.wordAudio]);
 
@@ -180,6 +241,11 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
     const current = activeWord ? wordIndex.get(tokenKey(activeWord.sentenceId, activeWord.tokenIndex)) : undefined;
     let target: number;
     if (current !== undefined && pageOfToken.get(tokenKey(activeWord!.sentenceId, activeWord!.tokenIndex)) === pages.indexOf(page)) {
+      // Past the page's last word: point at the next-page button instead.
+      if (dir === 1 && current === lastWordOnPage && !isLastPage) {
+        setPageDone(true);
+        return;
+      }
       target = current + dir;
     } else {
       // Nothing highlighted on this page yet: start at its first word.
@@ -188,6 +254,7 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
     }
     target = Math.max(0, Math.min(words.length - 1, target));
     turnedTo.current = null;
+    setPageDone(false);
     const word = words[target];
     seekTo(word.start + INTO_WORD_S);
     // While the story is reading on, it carries on from the new word.
@@ -215,7 +282,10 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   /** The bar's page buttons. */
   const turnPage = (dir: 1 | -1) => {
     stopAudioClip();
+    // Reading stopped at the end of this page: Next reads on from the next one.
+    const readOn = dir === 1 && pageDone;
     goToPage(pages.indexOf(page) + dir);
+    if (readOn) play();
   };
 
   // Swipe the page sideways to turn it (touch screens).
@@ -251,14 +321,19 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
 
   const [gloss, setGloss] = useState<Gloss>('none');
   const glossRef = useRef<Gloss>('none');
-  // ↑ while the story reads on pauses it on the word; when the gloss goes
-  // away it reads on again. A quick tap may be the first of a double press,
-  // so wait a moment before reading on, rather than stutter.
+  // ↑ while the story reads on lets the word being read finish, then stops
+  // there; when the gloss goes away it reads on again. A quick tap may be the
+  // first of a double press, so wait a moment before reading on, rather than
+  // stutter.
   const isPlayingRef = useRef(isPlaying);
   const playRef = useRef({ play, pause });
+  const wordStopRef = useRef<number | null>(null);
+  const pageStopRef = useRef(pageStop);
   useLayoutEffect(() => {
     isPlayingRef.current = isPlaying;
     playRef.current = { play, pause };
+    wordStopRef.current = currentWordIndex !== undefined ? wordEnd(currentWordIndex) - STOP_EARLY_S : null;
+    pageStopRef.current = pageStop;
   });
   const resumeAfterGloss = useRef(false);
   const resumeTimer = useRef(0);
@@ -266,14 +341,17 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
     clearTimeout(resumeTimer.current);
     if (g !== 'none' && glossRef.current === 'none' && isPlayingRef.current) {
       resumeAfterGloss.current = true;
-      playRef.current.pause();
+      if (wordStopRef.current !== null) stopAt(wordStopRef.current);
+      else playRef.current.pause();
     }
     if (g === 'none' && resumeAfterGloss.current) {
       const fromWordHold = glossRef.current === 'word';
       resumeTimer.current = window.setTimeout(() => {
         if (glossRef.current !== 'none' || !resumeAfterGloss.current) return;
         resumeAfterGloss.current = false;
-        playRef.current.play();
+        // Let go before the word finished: carry on as if nothing happened.
+        if (isPlayingRef.current) stopAt(pageStopRef.current);
+        else playRef.current.play();
       }, fromWordHold ? DOUBLE_PRESS_MS : 0);
     }
     glossRef.current = g;
@@ -286,8 +364,10 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
 
   // Keyboard: ← / → words, ↑ glosses.
   const arrowRef = useRef(arrow);
+  const togglePlayingRef = useRef(togglePlaying);
   useLayoutEffect(() => {
     arrowRef.current = arrow;
+    togglePlayingRef.current = togglePlaying;
   });
   useEffect(() => {
     if (hidden || keysDisabled) return;
@@ -299,6 +379,10 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
         arrowRef.current(e.key === 'ArrowRight' ? 1 : -1);
+      } else if (e.code === 'Space') {
+        if (e.repeat || (e.target as HTMLElement | null)?.closest('button, [role="button"]')) return;
+        e.preventDefault();
+        togglePlayingRef.current();
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         if (e.repeat) return;
@@ -449,6 +533,9 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
           pageNumber={pages.indexOf(page)}
           pageCount={pages.length}
           onTurn={turnPage}
+          isPlaying={isPlaying}
+          onTogglePlay={togglePlaying}
+          highlightNext={pageDone && !isLastPage}
           currentTime={currentTime}
           onSeek={time => {
             turnedTo.current = null;
@@ -465,12 +552,16 @@ interface PageSliderProps {
   pageNumber: number;
   pageCount: number;
   onTurn: (dir: 1 | -1) => void;
+  isPlaying: boolean;
+  onTogglePlay: () => void;
+  /** Reading has reached the end of the page: point at the next-page button. */
+  highlightNext: boolean;
   currentTime: number;
   onSeek: (time: number) => void;
 }
 
 /** Bottom bar: page arrows around a slider through this page's stretch of the recording. */
-const PageSlider: React.FC<PageSliderProps> = ({ page, pageNumber, pageCount, onTurn, currentTime, onSeek }) => {
+const PageSlider: React.FC<PageSliderProps> = ({ page, pageNumber, pageCount, onTurn, isPlaying, onTogglePlay, highlightNext, currentTime, onSeek }) => {
   const span = Math.max(0.01, page.end - page.start);
   const within = Math.min(Math.max(currentTime - page.start, 0), span);
   const pct = (within / span) * 100;
@@ -489,6 +580,16 @@ const PageSlider: React.FC<PageSliderProps> = ({ page, pageNumber, pageCount, on
           className={turn}
         >
           <ChevronLeft className="w-6 h-6" />
+        </button>
+        <button
+          onClick={onTogglePlay}
+          // Don't take focus, so Space still plays rather than pressing this twice.
+          onMouseDown={e => e.preventDefault()}
+          title={isPlaying ? 'Pause' : 'Play'}
+          aria-label={isPlaying ? 'Pause' : 'Play'}
+          className="shrink-0 w-11 h-11 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center shadow-md shadow-amber-500/20 active:scale-95 transition-all"
+        >
+          {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
         </button>
         <span className="w-8 text-right">{fmt(within)}</span>
         <div className="relative flex-1 h-6 flex items-center">
@@ -519,7 +620,10 @@ const PageSlider: React.FC<PageSliderProps> = ({ page, pageNumber, pageCount, on
           disabled={pageNumber === pageCount - 1}
           aria-label="下一页"
           title="Next page"
-          className={turn}
+          data-highlight={highlightNext || undefined}
+          className={highlightNext
+            ? 'shrink-0 w-11 h-11 flex items-center justify-center rounded-full bg-amber-500 text-white shadow-md shadow-amber-500/30 ring-4 ring-amber-300/50 animate-pulse transition-colors'
+            : turn}
         >
           <ChevronRight className="w-6 h-6" />
         </button>
