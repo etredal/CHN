@@ -2,19 +2,21 @@ import type { LongStory, Section, Sentence } from '../types';
 import { buildWordTimeline } from './wordTimeline';
 import { isPunctuation } from './punctuation';
 
+/** `count` pictures named `<prefix>1.svg`, `<prefix>2.svg`, … in illustrations/<storyId>/. */
+const pictures = (storyId: string, prefix: string, count: number): string[] =>
+  Array.from({ length: count }, (_, i) => `illustrations/${storyId}/${prefix}${i + 1}.svg`);
+
 /**
- * The picture-book layout: one picture and three lines of text per page.
- * Trying it on one story first; add a story here to switch it over.
+ * The picture-book layout: one picture per section and three lines of text
+ * per page. Every story reads this way; a new story needs its pictures here.
  */
 const PICTURE_BOOK: Record<string, { sectionImages: string[] }> = {
-  hsk5_night_train: {
-    sectionImages: [
-      'illustrations/hsk5_night_train/act1.svg',
-      'illustrations/hsk5_night_train/act2.svg',
-      'illustrations/hsk5_night_train/act3.svg',
-      'illustrations/hsk5_night_train/act4.svg',
-    ],
-  },
+  hsk5_night_train: { sectionImages: pictures('hsk5_night_train', 'act', 4) },
+  hsk6_battle_of_julu: { sectionImages: pictures('hsk6_battle_of_julu', 'act', 4) },
+  hsk5_digital_nomads: { sectionImages: pictures('hsk5_digital_nomads', 'act', 3) },
+  hsk6_zhuangzi_oak: { sectionImages: pictures('hsk6_zhuangzi_oak', 'act', 3) },
+  hsk5_hometown: { sectionImages: pictures('hsk5_hometown', 'part', 5) },
+  hsk6_school_611: { sectionImages: pictures('hsk6_school_611', 'part', 12) },
 };
 
 export const isPictureBook = (storyId: string): boolean => storyId in PICTURE_BOOK;

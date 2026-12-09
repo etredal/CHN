@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Deep winter under an overcast yellowish-grey sky: a black-awninged boat travels up a cold river toward a few bleak, desolate villages while the wind blows</title>
+  <defs>
+    <linearGradient id="p1sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f6a5a"/><stop offset=".6" stop-color="#a59c7d"/><stop offset="1" stop-color="#c2b796"/>
+    </linearGradient>
+    <linearGradient id="p1water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c7a6c"/><stop offset="1" stop-color="#3f4440"/>
+    </linearGradient>
+    <linearGradient id="p1bank" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b6450"/><stop offset="1" stop-color="#4a4536"/>
+    </linearGradient>
+    <linearGradient id="p1awn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2a26"/><stop offset="1" stop-color="#121210"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#p1sky)"/>
+  <!-- heavy clouds -->
+  <g fill="#5d594b" opacity=".45">
+    <ellipse cx="160" cy="50" rx="220" ry="34"/><ellipse cx="560" cy="36" rx="280" ry="38"/><ellipse cx="420" cy="100" rx="200" ry="18"/>
+  </g>
+  <!-- distant hills -->
+  <path d="M0 210 Q120 160 240 196 Q360 150 480 190 Q620 158 800 200 L800 240 L0 240 Z" fill="#8a836c" opacity=".7"/>
+  <!-- far bank with villages -->
+  <path d="M0 236 L800 228 L800 262 L0 262 Z" fill="url(#p1bank)"/>
+  <g fill="#3d3a30">
+    <path d="M120 236 v-20 l22 -14 l22 14 v20 z"/><path d="M160 236 v-14 l16 -10 l16 10 v14 z"/>
+    <path d="M430 232 v-24 l26 -16 l26 16 v24 z"/><path d="M478 232 v-14 l18 -11 l18 11 v14 z"/><path d="M402 232 v-12 l14 -9 l14 9 v12 z"/>
+    <path d="M660 230 v-18 l20 -12 l20 12 v18 z"/>
+  </g>
+  <!-- bare trees bent by wind -->
+  <g stroke="#3a372d" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M215 236 q4 -26 14 -46 M222 214 l12 -10 M226 202 l-10 -8"/>
+    <path d="M540 232 q6 -28 18 -44 M548 208 l14 -6 M553 198 l-8 -10"/>
+    <path d="M90 238 q3 -18 10 -30 M94 222 l9 -6"/>
+  </g>
+  <!-- river -->
+  <rect x="0" y="262" width="800" height="188" fill="url(#p1water)"/>
+  <g stroke="#b0a888" stroke-width="2" opacity=".35" stroke-linecap="round">
+    <line x1="60" y1="290" x2="150" y2="290"/><line x1="560" y1="300" x2="680" y2="300"/><line x1="300" y1="420" x2="420" y2="420"/>
+    <line x1="640" y1="400" x2="760" y2="400"/><line x1="80" y1="390" x2="170" y2="390"/>
+  </g>
+  <!-- wupeng boat -->
+  <path d="M190 350 Q330 372 520 344 L540 334 Q350 392 176 340 Z" fill="#1c1a16"/>
+  <path d="M200 346 Q350 366 530 338 L520 360 Q350 384 214 366 Z" fill="#2e2a22"/>
+  <path d="M290 350 Q300 300 360 296 Q420 296 432 348 Z" fill="url(#p1awn)"/>
+  <g stroke="#3e3b33" stroke-width="2" fill="none">
+    <path d="M308 340 Q320 308 360 305"/><path d="M332 346 Q340 312 380 306"/><path d="M380 348 Q396 314 418 320"/>
+  </g>
+  <!-- traveller under awning, boatman sculling -->
+  <g fill="#0f0e0c">
+    <circle cx="352" cy="324" r="8"/><path d="M342 332 h20 l4 16 h-28 z"/>
+    <circle cx="476" cy="294" r="8"/><path d="M468 302 h16 l4 40 h-24 z"/>
+    <path d="M466 300 h-8 l-6 8"/>
+  </g>
+  <path d="M482 312 L560 392" stroke="#0f0e0c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M520 386 Q450 392 380 380" stroke="#c2b796" stroke-width="2" fill="none" opacity=".4"/>
+  <!-- cold wind -->
+  <g stroke="#e4dcc0" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round">
+    <path d="M40 140 q80 -10 160 4 q30 6 50 -6"/><path d="M300 160 q90 -12 180 2"/>
+    <path d="M520 120 q80 -10 150 6 q24 6 40 -4"/><path d="M600 260 q70 -8 140 2"/>
+  </g>
+</svg>
