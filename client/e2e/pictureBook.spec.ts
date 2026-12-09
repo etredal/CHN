@@ -86,6 +86,13 @@ test.describe('Picture-book reader', () => {
     await expect(spoken).toHaveCount(1);
   });
 
+  test('← / → work after using the scrubber', async ({ page }) => {
+    const scrub = page.getByTestId('page-bar').locator('input[type=range]');
+    await scrub.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.word-token.is-spoken')).toHaveText(sentences[0].tokens[0].text);
+  });
+
   test('1x is 0.6 of the recording\'s speed', async ({ page }) => {
     const bar = page.getByTestId('page-bar');
     await expect(bar.locator('button[title="Adjust Speed"]')).toHaveText('1x');
@@ -135,5 +142,25 @@ test.describe('Picture-book reader', () => {
     await expect(page.getByTestId('sentence-gloss')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(gloss).toHaveCount(0);
+  });
+
+  test.describe('before the recording has loaded', () => {
+    // Phones and Safari don't load a story's recording until play is pressed.
+    test.use({ serviceWorkers: 'block' });
+
+    test('← / → still move the highlight', async ({ page }) => {
+      await page.route('**/audio/hsk5_night_train.mp3', () => {}); // never arrives
+      await page.reload();
+      await page.getByText(story.title.cn).click();
+      await expect(page.getByTestId('page-text')).toBeVisible();
+      const spoken = page.locator('.word-token.is-spoken');
+      await page.keyboard.press('ArrowRight');
+      await expect(spoken).toHaveText(sentences[0].tokens[0].text);
+      await page.waitForTimeout(400);
+      await page.keyboard.press('ArrowRight');
+      await expect(spoken).toHaveText(sentences[0].tokens[1].text);
+      await pressTwice(page, 'ArrowRight');
+      await expect(page.getByTestId('page-bar')).toContainText(/2 \/ \d+/);
+    });
   });
 });

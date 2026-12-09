@@ -210,7 +210,8 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   useEffect(() => {
     if (hidden || keysDisabled) return;
     const typing = (e: KeyboardEvent) =>
-      (e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"]');
+      // The page's own scrubber doesn't count: ← / → still step words there.
+      (e.target as HTMLElement | null)?.closest('input:not([type="range"]), textarea, select, [contenteditable="true"]');
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;

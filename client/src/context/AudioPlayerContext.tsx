@@ -58,6 +58,8 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const currentSentenceRef = useRef<Sentence | null>(null);
   const timelineRef = useRef<WordTimeline>({ words: [], sentenceStarts: [] });
   const activeWordRef = useRef<ActiveWord | null>(null);
+  /** A seek waiting for the recording to be ready (see whenReady). */
+  const pendingSeekRef = useRef<(() => void) | null>(null);
 
   // Update playback speed whenever settings change
   useEffect(() => {
@@ -176,6 +178,9 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
     // Keep highlighting right after a seek while paused.
     const onSeeked = () => {
+      // A newer seek is already under way (e.g. two quick key presses):
+      // this one's position is out of date, so don't jump the highlight back.
+      if (audio.seeking || pendingSeekRef.current) return;
       syncToTime(audio.currentTime);
       if (audio.paused) remember();
     };
@@ -222,17 +227,17 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setIsPlaying(false);
   }, []);
 
-  // Seek once the audio can play. Only the latest request is kept, so
+  // Seek once the recording's metadata has loaded. Only the latest request is kept, so
   // clicking around before the file has loaded doesn't stack up seeks.
-  const pendingSeekRef = useRef<(() => void) | null>(null);
   const whenReady = useCallback((action: () => void) => {
     const audio = audioRef.current;
     if (!audio) return;
     if (pendingSeekRef.current) {
-      audio.removeEventListener('canplay', pendingSeekRef.current);
+      audio.removeEventListener('loadedmetadata', pendingSeekRef.current);
       pendingSeekRef.current = null;
     }
-    if (audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    // Seeking only needs the recording's metadata (its length).
+    if (audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
       action();
       return;
     }
@@ -241,7 +246,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       action();
     };
     pendingSeekRef.current = onCanPlay;
-    audio.addEventListener('canplay', onCanPlay, { once: true });
+    audio.addEventListener('loadedmetadata', onCanPlay, { once: true });
   }, []);
 
   // Point the looped/active sentence at whatever is playing at `time`, so a
@@ -263,10 +268,14 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (!audioRef.current || !hasAudioSource) return;
     followSentenceAt(timeSeconds);
     setCurrentTime(timeSeconds);
+    // Highlight the word there now: until the reader first presses play,
+    // many browsers (phones, Safari) haven't loaded the recording, and the
+    // seek below waits for it.
+    syncToTime(timeSeconds);
     whenReady(() => {
       audioRef.current!.currentTime = timeSeconds;
     });
-  }, [hasAudioSource, followSentenceAt, whenReady]);
+  }, [hasAudioSource, followSentenceAt, syncToTime, whenReady]);
 
   const playSentenceSpeech = useCallback((sentence: Sentence) => {
     setActiveSentenceId(sentence.id);
