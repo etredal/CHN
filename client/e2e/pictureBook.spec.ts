@@ -1,9 +1,16 @@
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { hsk5NightTrain as story } from '../src/data/hsk5_night_train';
 
 test.use({ launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } });
 
 const sentences = story.sections.flatMap(s => s.paragraphs).flatMap(p => p.sentences);
+
+/** Two quick presses: ← / → twice turns the page. */
+async function pressTwice(page: Page, key: 'ArrowLeft' | 'ArrowRight') {
+  await page.keyboard.press(key);
+  await page.keyboard.press(key);
+}
 
 test.describe('Picture-book reader', () => {
   test.beforeEach(async ({ page }) => {
@@ -35,17 +42,58 @@ test.describe('Picture-book reader', () => {
         r.selectNodeContents(el);
         return new Set([...r.getClientRects()].map(rect => Math.round(rect.top))).size;
       }));
-      if (i < count - 1) await page.keyboard.press('ArrowRight');
+      if (i < count - 1) await pressTwice(page, 'ArrowRight');
     }
     expect(text).toBe(sentences.map(s => s.cn).join('').replace(/\s/g, ''));
     expect(Math.max(...lines)).toBe(3);
     expect(lines.filter(n => n === 3).length).toBeGreaterThanOrEqual(count - story.sections.length);
 
-    // ← and the arrow buttons turn pages back.
-    await page.keyboard.press('ArrowLeft');
+    // ← twice and the arrow buttons turn pages back.
+    await pressTwice(page, 'ArrowLeft');
     await expect(bar).toContainText(`${count - 1} / ${count}`);
     await bar.getByRole('button', { name: '上一页' }).click();
     await expect(bar).toContainText(`${count - 2} / ${count}`);
+  });
+
+  test('← / → move the highlight word by word; the page follows', async ({ page }) => {
+    const bar = page.getByTestId('page-bar');
+    const spoken = page.locator('.word-token.is-spoken');
+    const words = sentences[0].tokens.filter(t => !/^[，。、：；！？“”]$/.test(t.text));
+
+    // Nothing is highlighted until the first press, which picks the first word.
+    await expect(spoken).toHaveCount(0);
+    await page.keyboard.press('ArrowRight');
+    await expect(spoken).toHaveText(words[0].text);
+    await page.waitForTimeout(400); // not a double press
+    await page.keyboard.press('ArrowRight');
+    await expect(spoken).toHaveText(words[1].text);
+    await page.waitForTimeout(400);
+    await page.keyboard.press('ArrowRight');
+    await expect(spoken).toHaveText(words[2].text);
+    await page.waitForTimeout(400);
+    await page.keyboard.press('ArrowLeft');
+    await expect(spoken).toHaveText(words[1].text);
+    await expect(bar).toContainText(/1 \/ \d+/);
+
+    // Turning the page highlights its first word; one step back from there
+    // lands on page 1's last word.
+    await pressTwice(page, 'ArrowRight');
+    await expect(bar).toContainText(/2 \/ \d+/);
+    await expect(spoken).toHaveCount(1);
+    await page.waitForTimeout(400);
+    await page.keyboard.press('ArrowLeft');
+    await expect(bar).toContainText(/1 \/ \d+/);
+    await expect(spoken).toHaveCount(1);
+  });
+
+  test('1x is 0.6 of the recording\'s speed', async ({ page }) => {
+    const bar = page.getByTestId('page-bar');
+    await expect(bar.locator('button[title="Adjust Speed"]')).toHaveText('1x');
+    const rate = () => page.locator('audio[data-testid="audio-player"]').evaluate(a => (a as HTMLAudioElement).playbackRate);
+    expect(await rate()).toBeCloseTo(0.6);
+    await bar.locator('button[title="Adjust Speed"]').click();
+    await expect(bar.locator('button[title="Adjust Speed"]')).toHaveText('1.25x');
+    expect(await rate()).toBeCloseTo(0.75);
   });
 
   test.describe('on a phone', () => {

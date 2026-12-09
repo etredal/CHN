@@ -6,6 +6,7 @@ import { WordToken as WordTokenComp } from '../reader/WordToken';
 import { speechService } from '../../utils/speech';
 import { useSettings } from '../../context/SettingsContext';
 import { Sparkles, FileText, Volume2, RotateCcw } from 'lucide-react';
+import { toPlaybackRate } from '../../utils/rate';
 
 export const ImporterView: React.FC = () => {
   const [inputText, setInputText] = useState('');
@@ -37,7 +38,7 @@ export const ImporterView: React.FC = () => {
   const handlePlaySentence = (idx: number, text: string) => {
     setSpeakingSentenceIdx(idx);
     speechService.speak(text, {
-      rate: settings.playbackSpeed,
+      rate: toPlaybackRate(settings.playbackSpeed),
       onEnd: () => setSpeakingSentenceIdx(null),
     });
   };

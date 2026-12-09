@@ -2,10 +2,13 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { hsk5NightTrain as story } from '../src/data/hsk5_night_train';
 
-// English words on screen, ignoring level names like "HSK 5".
+// English words on screen, ignoring level names like "HSK 5" and the
+// picture-book reader's keyboard help, which is in English on purpose.
 async function englishOnScreen(page: Page): Promise<string[]> {
   const text = await page.locator('body').innerText();
+  const help = await page.getByTestId('key-help').allInnerTexts();
   return [...new Set(text.split('\n').map(l => l.trim()))]
+    .filter(l => !help.includes(l))
     .filter(l => /[A-Za-z]{3,}/.test(l.replace(/HSK|SM-2|Anki/g, '')));
 }
 

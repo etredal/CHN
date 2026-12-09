@@ -6,6 +6,7 @@ import { stopAudioClip } from '../utils/audioClip';
 import { buildWordTimeline, sentenceIndexAt, wordAt } from '../utils/wordTimeline';
 import type { ActiveWord, WordTimeline } from '../utils/wordTimeline';
 import { getSavedTime, saveTime, clearTime } from '../utils/readingProgress';
+import { toPlaybackRate } from '../utils/rate';
 
 interface AudioPlayerContextType {
   isPlaying: boolean;
@@ -61,7 +62,9 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // Update playback speed whenever settings change
   useEffect(() => {
     if (audioRef.current) {
-      audioRef.current.playbackRate = settings.playbackSpeed;
+      // Loading a new story resets playbackRate to the default rate, so set both.
+      audioRef.current.defaultPlaybackRate = toPlaybackRate(settings.playbackSpeed);
+      audioRef.current.playbackRate = toPlaybackRate(settings.playbackSpeed);
     }
   }, [settings.playbackSpeed]);
 
@@ -270,7 +273,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     currentSentenceRef.current = sentence;
     setIsPlaying(true);
     speechService.speak(sentence.cn, {
-      rate: settings.playbackSpeed,
+      rate: toPlaybackRate(settings.playbackSpeed),
       onEnd: () => {
         setIsPlaying(false);
       },

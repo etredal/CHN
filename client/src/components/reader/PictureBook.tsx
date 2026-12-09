@@ -9,9 +9,13 @@ import { pictureBookPages, tokenKey } from '../../utils/storyPages';
 import type { PagePiece, StoryPage } from '../../utils/storyPages';
 import { WordToken } from './WordToken';
 import { WordLine } from './WordLine';
+import { nextSpeed } from '../../utils/rate';
+import { buildWordTimeline } from '../../utils/wordTimeline';
 
-/** Two presses of ↑ closer together than this show the whole sentence. */
+/** Two presses of a key closer together than this are a double press. */
 const DOUBLE_PRESS_MS = 350;
+/** Seek this far into a word, so the audio is surely on it and not the one before. */
+const INTO_WORD_S = 0.01;
 
 type Gloss = 'none' | 'word' | 'sentence';
 
@@ -47,9 +51,9 @@ interface PictureBookProps {
  * audio plays on from page to page; the bar at the bottom scrubs within the
  * page and turns pages.
  *
- * Keyboard: ← / → turn pages. Hold ↑ to see the pinyin and English of the
- * word being read; press ↑ twice to see them for the whole sentence (↑ again
- * or Esc hides them).
+ * Keyboard: ← / → move to the previous / next word; press them twice to turn
+ * the page. Hold ↑ to see the pinyin and English of the word being read;
+ * press ↑ twice to see them for the whole sentence (↑ again or Esc hides them).
  */
 export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDisabled, onWordClick }) => {
   const {
@@ -136,13 +140,41 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
 
   /** Turn to a page and move the audio to its start (still playing if it was). */
   const goToPage = (next: number) => {
-    if (next < 0 || next >= pages.length || next === pageIndex) return;
-    setTurn(next > pageIndex ? 'next' : 'prev');
-    setPageIndex(next);
+    if (next < 0 || next >= pages.length) return;
+    // Already there (e.g. a word step moved onto it): just go to its start.
+    if (next !== pageIndex) {
+      setTurn(next > pageIndex ? 'next' : 'prev');
+      setPageIndex(next);
+    }
     if (hasAudioSource) {
       turnedTo.current = { page: next, at: Date.now() };
       seekTo(pages[next].start);
     }
+  };
+
+  // ---- ← / →: word by word ----
+  // Every spoken word of the story, in reading order.
+  const words = useMemo(() => {
+    const all = story.sections.flatMap(sec => sec.paragraphs.flatMap(p => p.sentences));
+    return buildWordTimeline(all).words.map(w => ({ sentence: all[w.sentenceIndex], tokenIndex: w.tokenIndex, start: w.start }));
+  }, [story]);
+  const wordIndex = useMemo(() => new Map(words.map((w, i) => [tokenKey(w.sentence.id, w.tokenIndex), i])), [words]);
+
+  /** Move the highlight (and the audio) to the next or previous word. */
+  const stepWord = (dir: 1 | -1) => {
+    if (!hasAudioSource || !words.length) return;
+    const current = activeWord ? wordIndex.get(tokenKey(activeWord.sentenceId, activeWord.tokenIndex)) : undefined;
+    let target: number;
+    if (current !== undefined && pageOfToken.get(tokenKey(activeWord!.sentenceId, activeWord!.tokenIndex)) === pages.indexOf(page)) {
+      target = current + dir;
+    } else {
+      // Nothing highlighted on this page yet: start at its first word.
+      const first = page.pieces[0];
+      target = wordIndex.get(tokenKey(first.sentence.id, firstWord(first))) ?? 0;
+    }
+    target = Math.max(0, Math.min(words.length - 1, target));
+    turnedTo.current = null;
+    seekTo(words[target].start + INTO_WORD_S);
   };
 
   // ---- Which word and sentence ↑ explains ----
@@ -166,11 +198,15 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   const pressedAt = useRef(0);
   const sentenceAt = useRef(0);
 
-  // Keyboard: ← / → pages, ↑ glosses.
+  // Keyboard: ← / → words (twice: pages), ↑ glosses.
   const goRef = useRef(goToPage);
+  const stepRef = useRef(stepWord);
   useLayoutEffect(() => {
     goRef.current = goToPage;
+    stepRef.current = stepWord;
   });
+  /** The last ← / → press, and the page it was pressed on. */
+  const lastArrow = useRef<{ key: string; at: number; page: number } | null>(null);
   useEffect(() => {
     if (hidden || keysDisabled) return;
     const typing = (e: KeyboardEvent) =>
@@ -180,7 +216,18 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
-        goRef.current(pageIndexRef.current + (e.key === 'ArrowRight' ? 1 : -1));
+        const dir = e.key === 'ArrowRight' ? 1 : -1;
+        const last = lastArrow.current;
+        if (!e.repeat && last?.key === e.key && Date.now() - last.at < DOUBLE_PRESS_MS) {
+          // Second press: turn the page from where the first press was, even
+          // if its word step already moved onto another page.
+          lastArrow.current = null;
+          goRef.current(last.page + dir);
+        } else {
+          // Held keys repeat word by word but never count as a double press.
+          lastArrow.current = e.repeat ? null : { key: e.key, at: Date.now(), page: pageIndexRef.current };
+          stepRef.current(dir);
+        }
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         if (e.repeat) return;
@@ -280,8 +327,8 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
             </p>
           )}
 
-          <p className="hidden sm:block mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
-            按住 ↑ 看这个词的拼音和英文 · 连按两下 ↑ 看整句 · ← → 翻页
+          <p data-testid="key-help" className="hidden sm:block mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
+            Hold ↑ for a word's pinyin and English · ↑ twice for the whole sentence · ← → move word by word · ← → twice to turn the page
           </p>
         </article>
       </div>
@@ -406,7 +453,6 @@ interface PageBarProps {
   onGo: (page: number) => void;
 }
 
-const SPEEDS = [0.75, 0.85, 1.0, 1.25];
 
 /** Bottom bar: a scrubber for this page's audio, then page arrows around play. */
 const PageBar: React.FC<PageBarProps> = ({
@@ -467,7 +513,7 @@ const PageBar: React.FC<PageBarProps> = ({
           </div>
           <div className="w-16 flex justify-end">
             <button
-              onClick={() => onSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
+              onClick={() => onSpeed(nextSpeed(speed))}
               title="Adjust Speed"
               className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1"
             >
