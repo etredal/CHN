@@ -1,20 +1,20 @@
 /* Service worker for 杜中文. Generated at build time by vite.config.ts, which
    fills in the build version and the list of app-shell files to precache. */
-const VERSION = '2cd220e403bf';
+const VERSION = '14c08b158540';
 const SHELL_CACHE = `shell-${VERSION}`;
 const RUNTIME_CACHE = 'runtime-v1';
 const MEDIA_CACHE = 'media-v1';
 const PRECACHE = [
   "./",
   "index.html",
-  "assets/index-BiSfmTHI.js",
+  "assets/index-CbqlOLbS.js",
   "assets/hsk5_digital_nomads-DuTpizf-.js",
   "assets/hsk5_hometown-DRydOxqZ.js",
   "assets/hsk5_night_train-MIRR9cNG.js",
   "assets/hsk6_battle_of_julu-37-JiDfU.js",
   "assets/hsk6_school_611-DA60pdfz.js",
   "assets/hsk6_zhuangzi_oak-DEuicri0.js",
-  "assets/index-DtLuPUXW.css",
+  "assets/index-CwTD87gF.css",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
