@@ -2,22 +2,25 @@ import type { LongStory, Section, Sentence } from '../types';
 import { buildWordTimeline } from './wordTimeline';
 import { isPunctuation } from './punctuation';
 
-/** `count` pictures named `<prefix>1.svg`, `<prefix>2.svg`, … in illustrations/<storyId>/. */
-const pictures = (storyId: string, prefix: string, count: number): string[] =>
-  Array.from({ length: count }, (_, i) => `illustrations/${storyId}/${prefix}${i + 1}.svg`);
+// The picture-book layout: one picture per section and three lines of text
+// per page. Every story reads this way.
+//
+// Each story's pictures, one per section, are in
+// src/assets/illustrations/<story id>/ (act1.svg, act2.svg, … or part1.svg, …).
+// Imported so the build fingerprints them: a redrawn picture gets a new URL and
+// isn't shadowed by the copy the service worker cached.
+const ILLUSTRATIONS = import.meta.glob<string>('../assets/illustrations/*/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
-/**
- * The picture-book layout: one picture per section and three lines of text
- * per page. Every story reads this way; a new story needs its pictures here.
- */
-const PICTURE_BOOK: Record<string, { sectionImages: string[] }> = {
-  hsk5_night_train: { sectionImages: pictures('hsk5_night_train', 'act', 4) },
-  hsk6_battle_of_julu: { sectionImages: pictures('hsk6_battle_of_julu', 'act', 4) },
-  hsk5_digital_nomads: { sectionImages: pictures('hsk5_digital_nomads', 'act', 3) },
-  hsk6_zhuangzi_oak: { sectionImages: pictures('hsk6_zhuangzi_oak', 'act', 3) },
-  hsk5_hometown: { sectionImages: pictures('hsk5_hometown', 'part', 5) },
-  hsk6_school_611: { sectionImages: pictures('hsk6_school_611', 'part', 12) },
-};
+/** A story's pictures in section order. */
+const pictures = (storyId: string): string[] =>
+  Object.keys(ILLUSTRATIONS)
+    .filter(path => path.split('/').at(-2) === storyId)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(path => ILLUSTRATIONS[path]);
 
 /** The words of one sentence that fall on a page: tokens [from, to). */
 export interface PagePiece {
@@ -51,7 +54,7 @@ export const tokenKey = (sentenceId: string, tokenIndex: number) => `${sentenceI
  * run on to the next page, since every word has its own place in the audio.
  */
 export function pictureBookPages(story: LongStory, maxChars: number): StoryPage[] {
-  const images = PICTURE_BOOK[story.id]?.sectionImages ?? [];
+  const images = pictures(story.id);
   const all = story.sections.flatMap(s => s.paragraphs.flatMap(p => p.sentences));
   const timeline = buildWordTimeline(all);
   const wordStart = new Map<string, number>();
