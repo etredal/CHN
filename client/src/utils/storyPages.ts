@@ -1,6 +1,12 @@
 import type { LongStory, Section, Sentence } from '../types';
 import { buildWordTimeline } from './wordTimeline';
 import { isPunctuation } from './punctuation';
+// Imported so the build fingerprints them: a redrawn picture gets a new URL and
+// isn't shadowed by the copy the service worker cached.
+import nightTrainAct1 from '../assets/illustrations/hsk5_night_train/act1.svg';
+import nightTrainAct2 from '../assets/illustrations/hsk5_night_train/act2.svg';
+import nightTrainAct3 from '../assets/illustrations/hsk5_night_train/act3.svg';
+import nightTrainAct4 from '../assets/illustrations/hsk5_night_train/act4.svg';
 
 /**
  * The picture-book layout: one picture and three lines of text per page.
@@ -8,12 +14,7 @@ import { isPunctuation } from './punctuation';
  */
 const PICTURE_BOOK: Record<string, { sectionImages: string[] }> = {
   hsk5_night_train: {
-    sectionImages: [
-      'illustrations/hsk5_night_train/act1.svg',
-      'illustrations/hsk5_night_train/act2.svg',
-      'illustrations/hsk5_night_train/act3.svg',
-      'illustrations/hsk5_night_train/act4.svg',
-    ],
+    sectionImages: [nightTrainAct1, nightTrainAct2, nightTrainAct3, nightTrainAct4],
   },
 };
 

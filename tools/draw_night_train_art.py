@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the four picture-book illustrations for 雨夜列车上的陌生人 (hsk5_night_train).
 
-Writes client/public/illustrations/hsk5_night_train/act{1..4}.svg. The scenes use
+Writes client/src/assets/illustrations/hsk5_night_train/act{1..4}.svg. The scenes use
 a simple one-point perspective camera so trains, platforms and corridors recede
 properly; everything is seeded, so re-running gives the same pictures.
 
@@ -16,7 +16,7 @@ import os
 import random
 
 W, H = 800, 450
-OUT = os.path.join(os.path.dirname(__file__), '..', 'client', 'public', 'illustrations', 'hsk5_night_train')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'client', 'src', 'assets', 'illustrations', 'hsk5_night_train')
 
 
 def f(v):
