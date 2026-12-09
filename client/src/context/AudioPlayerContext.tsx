@@ -6,6 +6,7 @@ import { stopAudioClip } from '../utils/audioClip';
 import { buildWordTimeline, sentenceIndexAt, wordAt } from '../utils/wordTimeline';
 import type { ActiveWord, WordTimeline } from '../utils/wordTimeline';
 import { getSavedTime, saveTime, clearTime } from '../utils/readingProgress';
+import { toPlaybackRate } from '../utils/rate';
 
 interface AudioPlayerContextType {
   isPlaying: boolean;
@@ -50,6 +51,8 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [isLoopingSentence, setIsLoopingSentence] = useState(false);
   const [sentences, setSentences] = useState<Sentence[]>([]);
   const [hasAudioSource, setHasAudioSource] = useState(false);
+  // The same, readable at once by handlers registered before the next render.
+  const hasAudioSourceRef = useRef(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [activeWord, setActiveWord] = useState<ActiveWord | null>(null);
 
@@ -57,11 +60,15 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const currentSentenceRef = useRef<Sentence | null>(null);
   const timelineRef = useRef<WordTimeline>({ words: [], sentenceStarts: [] });
   const activeWordRef = useRef<ActiveWord | null>(null);
+  /** A seek waiting for the recording to be ready (see whenReady). */
+  const pendingSeekRef = useRef<(() => void) | null>(null);
 
   // Update playback speed whenever settings change
   useEffect(() => {
     if (audioRef.current) {
-      audioRef.current.playbackRate = settings.playbackSpeed;
+      // Loading a new story resets playbackRate to the default rate, so set both.
+      audioRef.current.defaultPlaybackRate = toPlaybackRate(settings.playbackSpeed);
+      audioRef.current.playbackRate = toPlaybackRate(settings.playbackSpeed);
     }
   }, [settings.playbackSpeed]);
 
@@ -86,6 +93,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setActiveSentenceId(startSentence?.id ?? null);
     currentSentenceRef.current = startSentence;
 
+    hasAudioSourceRef.current = !!audioUrl;
     setHasAudioSource(!!audioUrl);
     setAudioUrl(audioUrl || null);
 
@@ -173,6 +181,9 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
     // Keep highlighting right after a seek while paused.
     const onSeeked = () => {
+      // A newer seek is already under way (e.g. two quick key presses):
+      // this one's position is out of date, so don't jump the highlight back.
+      if (audio.seeking || pendingSeekRef.current) return;
       syncToTime(audio.currentTime);
       if (audio.paused) remember();
     };
@@ -219,17 +230,17 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setIsPlaying(false);
   }, []);
 
-  // Seek once the audio can play. Only the latest request is kept, so
+  // Seek once the recording's metadata has loaded. Only the latest request is kept, so
   // clicking around before the file has loaded doesn't stack up seeks.
-  const pendingSeekRef = useRef<(() => void) | null>(null);
   const whenReady = useCallback((action: () => void) => {
     const audio = audioRef.current;
     if (!audio) return;
     if (pendingSeekRef.current) {
-      audio.removeEventListener('canplay', pendingSeekRef.current);
+      audio.removeEventListener('loadedmetadata', pendingSeekRef.current);
       pendingSeekRef.current = null;
     }
-    if (audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    // Seeking only needs the recording's metadata (its length).
+    if (audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
       action();
       return;
     }
@@ -238,7 +249,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       action();
     };
     pendingSeekRef.current = onCanPlay;
-    audio.addEventListener('canplay', onCanPlay, { once: true });
+    audio.addEventListener('loadedmetadata', onCanPlay, { once: true });
   }, []);
 
   // Point the looped/active sentence at whatever is playing at `time`, so a
@@ -257,20 +268,24 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [sentences, settings.autoScroll]);
 
   const seekTo = useCallback((timeSeconds: number) => {
-    if (!audioRef.current || !hasAudioSource) return;
+    if (!audioRef.current || !hasAudioSourceRef.current) return;
     followSentenceAt(timeSeconds);
     setCurrentTime(timeSeconds);
+    // Highlight the word there now: until the reader first presses play,
+    // many browsers (phones, Safari) haven't loaded the recording, and the
+    // seek below waits for it.
+    syncToTime(timeSeconds);
     whenReady(() => {
       audioRef.current!.currentTime = timeSeconds;
     });
-  }, [hasAudioSource, followSentenceAt, whenReady]);
+  }, [followSentenceAt, syncToTime, whenReady]);
 
   const playSentenceSpeech = useCallback((sentence: Sentence) => {
     setActiveSentenceId(sentence.id);
     currentSentenceRef.current = sentence;
     setIsPlaying(true);
     speechService.speak(sentence.cn, {
-      rate: settings.playbackSpeed,
+      rate: toPlaybackRate(settings.playbackSpeed),
       onEnd: () => {
         setIsPlaying(false);
       },
@@ -278,14 +293,14 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [settings.playbackSpeed]);
 
   const play = useCallback(() => {
-    if (audioRef.current && hasAudioSource) {
+    if (audioRef.current && hasAudioSourceRef.current) {
       stopAudioClip();
       audioRef.current.play().catch(e => console.warn('Audio play prevented', e));
     } else if (currentSentenceRef.current) {
       // No recording: read the current sentence with the device's voice.
       playSentenceSpeech(currentSentenceRef.current);
     }
-  }, [hasAudioSource, playSentenceSpeech]);
+  }, [playSentenceSpeech]);
 
   const togglePlay = useCallback(() => {
     if (isPlaying) {
@@ -298,7 +313,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const seekToSentence = useCallback((sentence: Sentence) => {
     setActiveSentenceId(sentence.id);
     currentSentenceRef.current = sentence;
-    if (audioRef.current && hasAudioSource) {
+    if (audioRef.current && hasAudioSourceRef.current) {
       stopAudioClip();
       setCurrentTime(sentence.startTime);
       whenReady(() => {
@@ -309,7 +324,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // Fallback to on-device Web Speech API for this sentence
       playSentenceSpeech(sentence);
     }
-  }, [hasAudioSource, whenReady, playSentenceSpeech]);
+  }, [whenReady, playSentenceSpeech]);
 
   const isStorySentence = useCallback(
     (sentenceId: string) => sentences.some(s => s.id === sentenceId),
@@ -317,7 +332,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 
   const playFrom = useCallback((sentence: Sentence, tokenIndex: number) => {
-    if (!audioRef.current || !hasAudioSource) {
+    if (!audioRef.current || !hasAudioSourceRef.current) {
       // No recording: the device voice can only read whole sentences.
       playSentenceSpeech(sentence);
       return;
@@ -336,7 +351,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       audioRef.current!.currentTime = time;
       audioRef.current!.play().catch(console.warn);
     });
-  }, [hasAudioSource, sentences, whenReady, playSentenceSpeech]);
+  }, [sentences, whenReady, playSentenceSpeech]);
 
   const nextSentence = useCallback(() => {
     if (!sentences.length) return;

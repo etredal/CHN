@@ -4,7 +4,8 @@ import { usePinyinVisible, useSettings } from '../../context/SettingsContext';
 import { hskLevelOf } from '../../utils/hsk';
 import { isPunctuation } from '../../utils/punctuation';
 import { useSavedWords } from '../../utils/useSavedWords';
-import { hoverWord, clearHover } from '../../utils/wordHover';
+import { hoverWord, clearHover, useIsHovered } from '../../utils/wordHover';
+import { GlossBubble } from './WordGloss';
 
 interface WordTokenProps {
   token: IWordToken;
@@ -12,19 +13,24 @@ interface WordTokenProps {
   /** Press and hold (mouse or touch). Holding doesn't also count as a click. */
   onLongPress?: (token: IWordToken) => void;
   highlight?: boolean;
+  /** Leave out the pinyin, even if it's turned on (something else shows it). */
+  noPinyin?: boolean;
+  /** Show the word's pinyin and meaning over it (↑ held in the picture book). */
+  gloss?: boolean;
 }
 
 const LONG_PRESS_MS = 450;
 /** A finger that moves this far is scrolling, not holding. */
 const MOVE_TOLERANCE_PX = 10;
 
-export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPress, highlight }) => {
-  const showPinyin = usePinyinVisible();
+export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPress, highlight, noPinyin, gloss }) => {
+  const showPinyin = usePinyinVisible() && !noPinyin;
   const savedWords = useSavedWords();
   const { settings } = useSettings();
   const pressTimer = useRef(0);
   const pressStart = useRef<{ x: number; y: number } | null>(null);
   const longPressed = useRef(false);
+  const hovered = useIsHovered(token);
 
   if (isPunctuation(token.text)) {
     return <span className="select-none">{token.text}</span>;
@@ -93,13 +99,13 @@ export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPres
     },
   } : {};
 
-  return (
+  const word = (
     <span
         {...pressHandlers}
         data-word={token.text}
-        // Resting the mouse on a word shows its meaning (see WordHoverCard).
+        // Resting the mouse on a word shows its pinyin and meaning, like ↑.
         onPointerEnter={(e) => {
-          if (e.pointerType === 'mouse') hoverWord(token, e.currentTarget);
+          if (e.pointerType === 'mouse') hoverWord(token);
         }}
         onPointerLeave={() => {
           cancelPress();
@@ -117,6 +123,15 @@ export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPres
         className={`word-token${isTarget ? ' is-target' : ''}${hskClass}${isSaved ? ' is-saved' : ''}${highlight ? ' is-spoken' : ''}${onLongPress ? ' can-hold' : ''}`}
       >
       {renderContent()}
+    </span>
+  );
+
+  if (!gloss && !hovered) return word;
+  // The bubble sits over the word without taking room, so nothing moves.
+  return (
+    <span className="relative">
+      <GlossBubble token={token} />
+      {word}
     </span>
   );
 };

@@ -11,6 +11,7 @@ import { FlashcardDeck } from './components/flashcards/FlashcardDeck';
 import { UpdateToast } from './components/common/UpdateToast';
 import type { LongStory, Flashcard, StorySummary } from './types';
 import { loadStory } from './data';
+import { isPictureBook } from './utils/storyPages';
 
 const MainApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'library' | 'vocab' | 'importer'>('library');
@@ -57,7 +58,8 @@ const MainApp: React.FC = () => {
             story={selectedStory}
             onBack={handleBackToLibrary}
           />
-          <BottomAudioBar />
+          {/* Picture-book stories bring their own page bar. */}
+          {!isPictureBook(selectedStory.id) && <BottomAudioBar />}
         </>
       ) : reviewDeck ? (
         <FlashcardDeck

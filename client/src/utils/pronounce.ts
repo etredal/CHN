@@ -2,6 +2,7 @@ import { playAudioClip, preloadAudio } from './audioClip';
 import type { AudioClip } from './audioClip';
 import { speechService } from './speech';
 import type { WordAudio } from '../types';
+import { BASE_RATE } from './rate';
 
 /** Ways a word can be pronounced, best first. */
 export interface WordAudioSources {
@@ -37,8 +38,9 @@ export function preloadWordAudio(wordAudio?: WordAudio): void {
  */
 export async function pronounceWord(word: string, sources: WordAudioSources = {}, slow = false): Promise<void> {
   const attempts: [AudioClip, number][] = [];
-  if (slow && sources.slowClip) attempts.push([sources.slowClip, 1]);
-  if (sources.clip) attempts.push([sources.clip, slow ? 0.6 : 1]);
+  // Standard is the reader's 1x (BASE_RATE of the recording); slow is 0.6 of that.
+  if (slow && sources.slowClip) attempts.push([sources.slowClip, BASE_RATE]);
+  if (sources.clip) attempts.push([sources.clip, slow ? BASE_RATE * 0.6 : BASE_RATE]);
 
   for (const [clip, rate] of attempts) {
     try {
@@ -49,7 +51,7 @@ export async function pronounceWord(word: string, sources: WordAudioSources = {}
     }
   }
   await new Promise<void>(resolve => {
-    speechService.speak(word, { rate: slow ? 0.65 : 0.85, onEnd: resolve });
+    speechService.speak(word, { rate: (slow ? 0.65 : 0.85) * BASE_RATE, onEnd: resolve });
     // onEnd never fires if the device has no usable voice.
     setTimeout(resolve, 3000);
   });

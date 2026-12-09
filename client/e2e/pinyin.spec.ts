@@ -27,6 +27,10 @@ test.describe('Global pinyin toggle', () => {
     expect(rt!.y).toBeGreaterThan(base.y + base.height / 2);
 
     // In-context readings: 登上了 is "le", not the isolated "liǎo".
+    // (The night train story is in pages: turn to the one with 了 on it.)
+    for (let i = 0; i < 5 && !(await page.locator('.word-token[data-word="了"]').count()); i++) {
+      await page.getByRole('button', { name: '下一页' }).click();
+    }
     // (Text content includes the pinyin, so find the word by its data-word.)
     const le = page.locator('.word-token[data-word="了"]').first();
     await expect(le.locator('rt')).toHaveText('le');

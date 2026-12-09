@@ -1,3 +1,5 @@
+import { BASE_RATE } from './rate';
+
 // On-device zero-cloud-cost Chinese speech synthesis via Web Speech API
 
 class ChineseSpeechService {
@@ -82,7 +84,7 @@ class ChineseSpeechService {
   }
 
   public speakWord(text: string, slow: boolean = false): void {
-    this.speak(text, { rate: slow ? 0.65 : 0.85 });
+    this.speak(text, { rate: (slow ? 0.65 : 0.85) * BASE_RATE });
   }
 }
 

@@ -99,13 +99,14 @@ test.describe('Reader word lookup', () => {
         ? { url: wordAudio.slowUrl, start: slowStart, end: slowEnd }
         : { url: wordAudio.url, start, end };
 
-      // The word's standalone recording plays, at normal rate (the slow take
-      // is recorded slowly rather than stretched)...
+      // The word's standalone recording plays at the reader's 1x, 0.6 of the
+      // recording's speed (the slow take is recorded slowly, then played at
+      // that same 1x rather than stretched further)...
       await expect.poll(() => page.evaluate(() => window.__plays.filter(p => !p.story).length)).toBe(1);
       const clip = await page.evaluate(() => window.__plays.find(p => !p.story)!);
       expect(clip.src).toMatch(new RegExp(`/${expected.url}$`));
       expect(clip.at).toBeCloseTo(expected.start, 2);
-      expect(clip.rate).toBe(1);
+      expect(clip.rate).toBeCloseTo(0.6);
 
       // ...and stops at the end of the word.
       // (The last pause: starting a clip also re-pauses the tap's earlier one.)

@@ -1,11 +1,13 @@
 import { test, expect } from '@playwright/test';
+import { hsk6BattleOfJulu } from '../src/data/hsk6_battle_of_julu';
 
 test.use({ launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } });
 
 test('story reads as continuous text with a reading highlight and no tone colours', async ({ page }) => {
   // Ensure the app is served at localhost:5174 (e.g. `npx vite preview --port 5174`)
   await page.goto('http://localhost:5174');
-  await page.getByText('进入阅读').first().click();
+  // A story in the continuous-text reader, with the player bar.
+  await page.getByText(hsk6BattleOfJulu.title.cn).click();
 
   // Sentences flow inline inside paragraphs; no per-sentence controls.
   const firstSentence = page.locator('.story-sentence').first();

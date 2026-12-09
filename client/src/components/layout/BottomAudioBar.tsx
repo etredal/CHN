@@ -10,6 +10,7 @@ import {
   Gauge
 } from 'lucide-react';
 import { ChineseText } from '../common/ChineseText';
+import { nextSpeed } from '../../utils/rate';
 
 /** `aboveTabBar`: sit above the phone bottom tab bar instead of at the screen edge. */
 export const BottomAudioBar: React.FC<{ aboveTabBar?: boolean }> = ({ aboveTabBar = false }) => {
@@ -34,13 +35,7 @@ export const BottomAudioBar: React.FC<{ aboveTabBar?: boolean }> = ({ aboveTabBa
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  const speeds = [0.75, 0.85, 1.0, 1.25];
-
-  const cycleSpeed = () => {
-    const currentIndex = speeds.indexOf(settings.playbackSpeed);
-    const nextIndex = (currentIndex + 1) % speeds.length;
-    setPlaybackSpeed(speeds[nextIndex]);
-  };
+  const cycleSpeed = () => setPlaybackSpeed(nextSpeed(settings.playbackSpeed));
 
   return (
     <div className={`fixed inset-x-0 z-40 ${aboveTabBar ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))] sm:bottom-0' : 'bottom-0 pb-[env(safe-area-inset-bottom)]'} bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-2xl transition-colors`}>

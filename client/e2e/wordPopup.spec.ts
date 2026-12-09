@@ -32,21 +32,22 @@ test('opening a word while paused stays paused after closing', async ({ page }) 
   expect(await storyAudio(page).evaluate((el: HTMLAudioElement) => el.paused)).toBe(true);
 });
 
-test('resting the mouse on a word shows its meaning', async ({ page }) => {
-  const word = page.locator('.story-sentence .word-token').filter({ hasText: /^木匠$/ }).first();
+test('resting the mouse on a word shows its pinyin and meaning, like ↑', async ({ page }) => {
+  const word = page.locator('.story-sentence .word-token[data-word="木匠"]').first();
   await word.hover();
-  const card = page.getByTestId('word-hover-card');
-  await expect(card).toBeVisible();
-  await expect(card).toContainText('木匠');
-  await expect(card).toContainText('mù jiàng');
-  await expect(card).toContainText(/carpenter/i);
+  const gloss = page.getByTestId('word-gloss');
+  await expect(gloss).toBeVisible();
+  await expect(gloss).toContainText('mù jiàng');
+  await expect(gloss).toContainText(/carpenter/i);
+  // The word itself still reads as the word.
+  await expect(word).toHaveText('木匠');
 
   // Headings work the same way.
   await page.locator('main h2 .word-token').first().hover();
-  await expect(card).toBeVisible();
+  await expect(gloss).toHaveCount(1);
 
   await page.mouse.move(5, 5);
-  await expect(card).toHaveCount(0);
+  await expect(gloss).toHaveCount(0);
 });
 
 test('with English on, the title, summary and headings show theirs too', async ({ page }) => {
