@@ -12,6 +12,7 @@ import { WordLine } from './WordLine';
 import { toPlaybackRate } from '../../utils/rate';
 import { playAudioClip, stopAudioClip } from '../../utils/audioClip';
 import { buildWordTimeline } from '../../utils/wordTimeline';
+import { preloadWordAudio, wordAudioSources } from '../../utils/pronounce';
 
 /** Two presses of a key closer together than this are a double press. */
 const DOUBLE_PRESS_MS = 350;
@@ -164,6 +165,9 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   }, [story]);
   const wordIndex = useMemo(() => new Map(words.map((w, i) => [tokenKey(w.sentence.id, w.tokenIndex), i])), [words]);
 
+  // Fetch the word recordings now, so the first → speaks at once.
+  useEffect(() => preloadWordAudio(story.wordAudio), [story.wordAudio]);
+
   /** Move the highlight (and the audio) to the next or previous word. */
   const stepWord = (dir: 1 | -1) => {
     if (!hasAudioSource || !words.length) return;
@@ -181,15 +185,21 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
     const word = words[target];
     seekTo(word.start + INTO_WORD_S);
     // While the story is reading on, it carries on from the new word.
-    // Otherwise say just this word: up to where the next one starts.
-    if (isPlaying || !story.audioUrl) return;
-    const next = words[target + 1];
+    // Otherwise say just this word, from its own recording: a slice of the
+    // story's recording runs into the words either side.
+    if (isPlaying) return;
     const token = word.sentence.tokens[word.tokenIndex];
-    const end = Math.min(
-      next?.sentence === word.sentence ? next.start : word.sentence.endTime,
-      token.endTime ?? Infinity,
-    );
-    playAudioClip({ url: story.audioUrl, start: word.start, end }, toPlaybackRate(settings.playbackSpeed))
+    let clip = wordAudioSources(token.text, story.wordAudio).clip;
+    if (!clip && story.audioUrl) {
+      const next = words[target + 1];
+      clip = {
+        url: story.audioUrl,
+        start: word.start,
+        end: Math.min(next?.sentence === word.sentence ? next.start : word.sentence.endTime, token.endTime ?? Infinity),
+      };
+    }
+    if (!clip) return;
+    playAudioClip(clip, toPlaybackRate(settings.playbackSpeed))
       .catch(err => console.warn('Word could not be played', err));
   };
 

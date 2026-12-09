@@ -79,11 +79,12 @@ test.describe('Picture-book reader', () => {
     await expect(spoken).toHaveCount(0);
     await page.keyboard.press('ArrowRight');
     await expect(spoken).toHaveText(words[0].text);
-    // ...and says it: the story recording from that word, at 1x (0.6).
+    // ...and says it, from the word's own recording (not a slice of the
+    // story, which runs into its neighbours), at 1x (0.6).
     await expect.poll(async () => (await clips()).length).toBe(1);
     const [clip] = await clips();
-    expect(clip.src).toMatch(/audio\/hsk5_night_train\.mp3$/);
-    expect(clip.at).toBeCloseTo(words[0].startTime!, 1);
+    expect(clip.src).toMatch(/audio\/words\/hsk5_night_train\.mp3$/);
+    expect(clip.at).toBeCloseTo(story.wordAudio!.clips[words[0].text][0], 1);
     expect(clip.rate).toBeCloseTo(0.6);
 
     await page.waitForTimeout(400); // not a double press
@@ -96,6 +97,7 @@ test.describe('Picture-book reader', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(spoken).toHaveText(words[1].text);
     await expect.poll(async () => (await clips()).length).toBe(4);
+    expect((await clips())[3].at).toBeCloseTo(story.wordAudio!.clips[words[1].text][0], 1);
     await expect(count).toHaveText(/^1 \//);
 
     // Turning the page highlights its first word; one step back from there
