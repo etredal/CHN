@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { hsk5NightTrain as story } from '../src/data/hsk5_night_train';
+// A story in the continuous-text layout, so every occurrence on a page is in view.
+import { hsk6BattleOfJulu as story } from '../src/data/hsk6_battle_of_julu';
 
 // A word that appears more than once in the story, so we can check that every
 // occurrence is marked, not just the one that was clicked.

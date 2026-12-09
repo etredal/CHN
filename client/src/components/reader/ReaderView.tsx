@@ -5,6 +5,8 @@ import { WordLine } from './WordLine';
 import { WordDrawer } from './WordDrawer';
 import { GrammarTab } from './GrammarTab';
 import { QuizTab } from './QuizTab';
+import { PictureBook } from './PictureBook';
+import { isPictureBook } from '../../utils/storyPages';
 import { useAudioPlayer } from '../../context/AudioPlayerContext';
 import { useSettings, usePinyinVisible } from '../../context/SettingsContext';
 import {
@@ -71,6 +73,8 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
   const [selectedWord, setSelectedWord] = useState<WordToken | null>(null);
   const [selectedSentence, setSelectedSentence] = useState<Sentence | null>(null);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  // Picture-book stories have their own pages, keys and bottom bar.
+  const pictureBook = isPictureBook(story.id);
   const settingsMenuRef = useRef<HTMLDivElement>(null);
 
   // ---- Pages ----
@@ -146,7 +150,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
   // (playing on, seeking, skipping) or when playback starts with the current
   // sentence on a page other than the one shown.
   useEffect(() => {
-    if (!settings.autoScroll || !activeSentenceId) return;
+    if (pictureBook || !settings.autoScroll || !activeSentenceId) return;
     const target = pageOfSentence.get(activeSentenceId);
     if (target === undefined || target === page) return;
     scrollToSentenceRef.current = activeSentenceId;
@@ -188,7 +192,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
       const el = e.target as HTMLElement | null;
       if (el?.closest('input, textarea, select, [contenteditable="true"]')) return;
       // ← / → turn pages.
-      if (activeTab === 'text' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      if (activeTab === 'text' && !pictureBook && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         e.preventDefault();
         goToPage(page + (e.key === 'ArrowRight' ? 1 : -1));
         return;
@@ -450,7 +454,16 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
         {/* Every tab stays mounted (hidden when not shown), so quiz answers and
             the place in the text survive a look at another tab. */}
-        <div hidden={activeTab !== 'text'}>
+        {pictureBook && (
+          <PictureBook
+            story={story}
+            hidden={activeTab !== 'text'}
+            keysDisabled={!!selectedWord}
+            onWordClick={handleWordClick}
+          />
+        )}
+        <div hidden={activeTab !== 'text' || pictureBook}>
+        {!pictureBook && <>
         {/* Story header: title, one quiet line of details, summary (first page only) */}
         {page === 0 && (
           <header className="text-center mt-4 mb-12">
@@ -526,6 +539,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
             <FloatingPager page={page} count={pages.length} onGo={goToPage} />
           )}
         </>
+        </>}
         </div>
 
         {/* Tab 2: Grammar Notes */}
