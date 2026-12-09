@@ -26,6 +26,7 @@ import { PinyinToggle } from '../common/PinyinToggle';
 import { categoryZh } from '../../utils/labels';
 import { paginate } from '../../utils/paginate';
 import { getSavedTime } from '../../utils/readingProgress';
+import { SPEEDS } from '../../utils/rate';
 
 // Characters per page: a screen or so on a desktop, a few screens on a phone
 // (where a swipe or the floating page pill turns the page).
@@ -58,7 +59,7 @@ const FONT_SIZE_LABELS = { sm: '小', base: '中', lg: '大', xl: '特大' } as 
 export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
   const { loadStoryAudio, pause, togglePlay, playFrom, isStorySentence, activeSentenceId, isPlaying, seekTo, hasAudioSource } = useAudioPlayer();
   const showPinyin = usePinyinVisible();
-  const { settings, setPinyinMode, toggleShowEnglish, setFontSize, setTheme, setHskMarks } = useSettings();
+  const { settings, setPinyinMode, toggleShowEnglish, setFontSize, setTheme, setHskMarks, setPlaybackSpeed } = useSettings();
 
   const [activeTab, setActiveTabState] = useState<'text' | 'grammar' | 'quiz' | 'vocab'>('text');
   // Each tab keeps its own scroll position, so going to the quiz and back
@@ -342,6 +343,25 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
                     {settings.hskMarks ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                     <span>{settings.hskMarks ? '显示中' : '已隐藏'}</span>
                   </button>
+                </div>
+
+                {/* Reading speed (1x is 0.6 of the recording, see utils/rate.ts) */}
+                <div>
+                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">朗读速度</span>
+                  <div className="flex items-center justify-between gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                    {SPEEDS.map(speed => (
+                      <button
+                        key={speed}
+                        onClick={() => setPlaybackSpeed(speed)}
+                        aria-pressed={settings.playbackSpeed === speed}
+                        className={`flex-1 py-1 text-xs rounded-lg font-medium tabular-nums ${
+                          settings.playbackSpeed === speed ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-xs' : 'text-slate-500'
+                        }`}
+                      >
+                        {speed}x
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Font Size */}

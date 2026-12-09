@@ -51,6 +51,8 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [isLoopingSentence, setIsLoopingSentence] = useState(false);
   const [sentences, setSentences] = useState<Sentence[]>([]);
   const [hasAudioSource, setHasAudioSource] = useState(false);
+  // The same, readable at once by handlers registered before the next render.
+  const hasAudioSourceRef = useRef(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [activeWord, setActiveWord] = useState<ActiveWord | null>(null);
 
@@ -91,6 +93,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setActiveSentenceId(startSentence?.id ?? null);
     currentSentenceRef.current = startSentence;
 
+    hasAudioSourceRef.current = !!audioUrl;
     setHasAudioSource(!!audioUrl);
     setAudioUrl(audioUrl || null);
 
@@ -265,7 +268,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [sentences, settings.autoScroll]);
 
   const seekTo = useCallback((timeSeconds: number) => {
-    if (!audioRef.current || !hasAudioSource) return;
+    if (!audioRef.current || !hasAudioSourceRef.current) return;
     followSentenceAt(timeSeconds);
     setCurrentTime(timeSeconds);
     // Highlight the word there now: until the reader first presses play,
@@ -275,7 +278,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     whenReady(() => {
       audioRef.current!.currentTime = timeSeconds;
     });
-  }, [hasAudioSource, followSentenceAt, syncToTime, whenReady]);
+  }, [followSentenceAt, syncToTime, whenReady]);
 
   const playSentenceSpeech = useCallback((sentence: Sentence) => {
     setActiveSentenceId(sentence.id);
@@ -290,14 +293,14 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [settings.playbackSpeed]);
 
   const play = useCallback(() => {
-    if (audioRef.current && hasAudioSource) {
+    if (audioRef.current && hasAudioSourceRef.current) {
       stopAudioClip();
       audioRef.current.play().catch(e => console.warn('Audio play prevented', e));
     } else if (currentSentenceRef.current) {
       // No recording: read the current sentence with the device's voice.
       playSentenceSpeech(currentSentenceRef.current);
     }
-  }, [hasAudioSource, playSentenceSpeech]);
+  }, [playSentenceSpeech]);
 
   const togglePlay = useCallback(() => {
     if (isPlaying) {
@@ -310,7 +313,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const seekToSentence = useCallback((sentence: Sentence) => {
     setActiveSentenceId(sentence.id);
     currentSentenceRef.current = sentence;
-    if (audioRef.current && hasAudioSource) {
+    if (audioRef.current && hasAudioSourceRef.current) {
       stopAudioClip();
       setCurrentTime(sentence.startTime);
       whenReady(() => {
@@ -321,7 +324,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // Fallback to on-device Web Speech API for this sentence
       playSentenceSpeech(sentence);
     }
-  }, [hasAudioSource, whenReady, playSentenceSpeech]);
+  }, [whenReady, playSentenceSpeech]);
 
   const isStorySentence = useCallback(
     (sentenceId: string) => sentences.some(s => s.id === sentenceId),
@@ -329,7 +332,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 
   const playFrom = useCallback((sentence: Sentence, tokenIndex: number) => {
-    if (!audioRef.current || !hasAudioSource) {
+    if (!audioRef.current || !hasAudioSourceRef.current) {
       // No recording: the device voice can only read whole sentences.
       playSentenceSpeech(sentence);
       return;
@@ -348,7 +351,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       audioRef.current!.currentTime = time;
       audioRef.current!.play().catch(console.warn);
     });
-  }, [hasAudioSource, sentences, whenReady, playSentenceSpeech]);
+  }, [sentences, whenReady, playSentenceSpeech]);
 
   const nextSentence = useCallback(() => {
     if (!sentences.length) return;

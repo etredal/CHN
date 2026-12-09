@@ -20,21 +20,22 @@ test.describe('Picture-book reader', () => {
     await expect(page.getByTestId('story-page')).toBeVisible();
   });
 
-  test('each page is a picture and three lines of text, with its own bar', async ({ page }) => {
+  test('each page is a picture and three lines of text, with no player bar', async ({ page }) => {
     const pageEl = page.getByTestId('story-page');
-    const bar = page.getByTestId('page-bar');
+    const count = page.getByTestId('page-count');
     await expect(pageEl.locator('img')).toBeVisible();
-    await expect(bar).toContainText(/1 \/ \d+/);
-    // The story's usual audio bar is replaced, not doubled.
+    await expect(count).toHaveText(/^1 \/ \d+$/);
+    // No player bar of either kind.
     await expect(page.locator('button[title="Next Sentence"]')).toHaveCount(0);
+    await expect(page.locator('button[title="Play"]')).toHaveCount(0);
 
     // Every page is three lines, except perhaps the last of each act; and
     // reading all the pages gives the whole story, in order.
-    const count = Number((await bar.innerText()).match(/\/ (\d+)/)![1]);
+    const total = Number((await count.innerText()).match(/\/ (\d+)/)![1]);
     const lines: number[] = [];
     let text = '';
-    for (let i = 0; i < count; i++) {
-      await expect(bar).toContainText(`${i + 1} / ${count}`);
+    for (let i = 0; i < total; i++) {
+      await expect(count).toHaveText(`${i + 1} / ${total}`);
       const t = page.getByTestId('page-text');
       text += (await t.innerText()).replace(/\s/g, '');
       lines.push(await t.evaluate(el => {
@@ -42,28 +43,49 @@ test.describe('Picture-book reader', () => {
         r.selectNodeContents(el);
         return new Set([...r.getClientRects()].map(rect => Math.round(rect.top))).size;
       }));
-      if (i < count - 1) await pressTwice(page, 'ArrowRight');
+      if (i < total - 1) await pressTwice(page, 'ArrowRight');
     }
     expect(text).toBe(sentences.map(s => s.cn).join('').replace(/\s/g, ''));
     expect(Math.max(...lines)).toBe(3);
-    expect(lines.filter(n => n === 3).length).toBeGreaterThanOrEqual(count - story.sections.length);
+    expect(lines.filter(n => n === 3).length).toBeGreaterThanOrEqual(total - story.sections.length);
 
-    // ← twice and the arrow buttons turn pages back.
+    // ← twice, and a double tap on the picture's left half, turn pages back.
     await pressTwice(page, 'ArrowLeft');
-    await expect(bar).toContainText(`${count - 1} / ${count}`);
-    await bar.getByRole('button', { name: '上一页' }).click();
-    await expect(bar).toContainText(`${count - 2} / ${count}`);
+    await expect(count).toHaveText(`${total - 1} / ${total}`);
+    await page.getByTestId('tap-prev').dblclick();
+    await expect(count).toHaveText(`${total - 2} / ${total}`);
   });
 
-  test('← / → move the highlight word by word; the page follows', async ({ page }) => {
-    const bar = page.getByTestId('page-bar');
+  test('← / → move the highlight word by word and say each word', async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __clips: unknown[] }).__clips = [];
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+        if (this.dataset.testid !== 'audio-player') {
+          (window as unknown as { __clips: unknown[] }).__clips.push({ src: this.src, at: this.currentTime, rate: this.playbackRate });
+        }
+        return play.call(this);
+      };
+    });
+    await page.reload();
+    await page.getByText(story.title.cn).click();
+    await expect(page.getByTestId('page-text')).toBeVisible();
+    const count = page.getByTestId('page-count');
     const spoken = page.locator('.word-token.is-spoken');
     const words = sentences[0].tokens.filter(t => !/^[，。、：；！？“”]$/.test(t.text));
+    const clips = () => page.evaluate(() => (window as unknown as { __clips: { src: string; at: number; rate: number }[] }).__clips);
 
     // Nothing is highlighted until the first press, which picks the first word.
     await expect(spoken).toHaveCount(0);
     await page.keyboard.press('ArrowRight');
     await expect(spoken).toHaveText(words[0].text);
+    // ...and says it: the story recording from that word, at 1x (0.6).
+    await expect.poll(async () => (await clips()).length).toBe(1);
+    const [clip] = await clips();
+    expect(clip.src).toMatch(/audio\/hsk5_night_train\.mp3$/);
+    expect(clip.at).toBeCloseTo(words[0].startTime!, 1);
+    expect(clip.rate).toBeCloseTo(0.6);
+
     await page.waitForTimeout(400); // not a double press
     await page.keyboard.press('ArrowRight');
     await expect(spoken).toHaveText(words[1].text);
@@ -73,52 +95,53 @@ test.describe('Picture-book reader', () => {
     await page.waitForTimeout(400);
     await page.keyboard.press('ArrowLeft');
     await expect(spoken).toHaveText(words[1].text);
-    await expect(bar).toContainText(/1 \/ \d+/);
+    await expect.poll(async () => (await clips()).length).toBe(4);
+    await expect(count).toHaveText(/^1 \//);
 
     // Turning the page highlights its first word; one step back from there
     // lands on page 1's last word.
     await pressTwice(page, 'ArrowRight');
-    await expect(bar).toContainText(/2 \/ \d+/);
+    await expect(count).toHaveText(/^2 \//);
     await expect(spoken).toHaveCount(1);
     await page.waitForTimeout(400);
     await page.keyboard.press('ArrowLeft');
-    await expect(bar).toContainText(/1 \/ \d+/);
+    await expect(count).toHaveText(/^1 \//);
     await expect(spoken).toHaveCount(1);
   });
 
-  test('← / → work after using the scrubber', async ({ page }) => {
-    const scrub = page.getByTestId('page-bar').locator('input[type=range]');
-    await scrub.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.locator('.word-token.is-spoken')).toHaveText(sentences[0].tokens[0].text);
-  });
-
-  test('1x is 0.6 of the recording\'s speed', async ({ page }) => {
-    const bar = page.getByTestId('page-bar');
-    await expect(bar.locator('button[title="Adjust Speed"]')).toHaveText('1x');
+  test('speed is set in the reading settings; 1x is 0.6 of the recording', async ({ page }) => {
     const rate = () => page.locator('audio[data-testid="audio-player"]').evaluate(a => (a as HTMLAudioElement).playbackRate);
     expect(await rate()).toBeCloseTo(0.6);
-    await bar.locator('button[title="Adjust Speed"]').click();
-    await expect(bar.locator('button[title="Adjust Speed"]')).toHaveText('1.25x');
+    await page.locator('button[title="Reading Settings"]').click();
+    await expect(page.getByRole('button', { name: '1x', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: '1.25x', exact: true }).click();
     expect(await rate()).toBeCloseTo(0.75);
   });
 
   test.describe('on a phone', () => {
     // A narrow page, so page 1 ends early in the recording.
-    test.use({ viewport: { width: 390, height: 844 } });
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-    test('playing reads word by word and carries on to the next page', async ({ page }) => {
-      const bar = page.getByTestId('page-bar');
-      // Start near the end of page 1, then play on past it.
-      const scrub = bar.locator('input[type=range]');
-      const [min, max] = [Number(await scrub.getAttribute('min')), Number(await scrub.getAttribute('max'))];
-      // A value on the slider's 0.05 s steps.
-      await scrub.fill((min + Math.floor((max - 1.5 - min) / 0.05) * 0.05).toFixed(2));
-      await bar.locator('button[title="Play"]').click();
+    test('tapping the picture steps words; double tap turns the page', async ({ page }) => {
+      const spoken = page.locator('.word-token.is-spoken');
+      await page.getByTestId('tap-next').tap();
+      await expect(spoken).toHaveText(sentences[0].tokens[0].text);
+      await page.waitForTimeout(400);
+      await page.getByTestId('tap-next').tap();
+      await expect(spoken).toHaveText(sentences[0].tokens[1].text);
+      await page.waitForTimeout(400);
+      await page.getByTestId('tap-next').dblclick();
+      await expect(page.getByTestId('page-count')).toHaveText(/^2 \//);
+    });
+
+    test('Space reads on and carries on to the next page; Space again pauses', async ({ page }) => {
+      // Once the story's recording is attached to the player.
+      await expect(page.locator('audio[data-testid="audio-player"]')).toHaveAttribute('src', /hsk5_night_train/);
+      await page.keyboard.press('Space');
       await expect(page.locator('.word-token.is-spoken')).toHaveCount(1);
-      await expect(bar).toContainText(/2 \/ \d+/, { timeout: 6000 });
-      await expect(bar.locator('button[title="Pause"]')).toBeVisible();
-      await bar.locator('button[title="Pause"]').click();
+      await expect(page.getByTestId('page-count')).toHaveText(/^2 \//, { timeout: 10000 });
+      await page.keyboard.press('Space');
+      await expect.poll(() => page.locator('audio[data-testid="audio-player"]').evaluate(a => (a as HTMLAudioElement).paused)).toBe(true);
     });
   });
 
@@ -153,6 +176,7 @@ test.describe('Picture-book reader', () => {
       await page.reload();
       await page.getByText(story.title.cn).click();
       await expect(page.getByTestId('page-text')).toBeVisible();
+      await expect(page.locator('audio[data-testid="audio-player"]')).toHaveAttribute('src', /hsk5_night_train/);
       const spoken = page.locator('.word-token.is-spoken');
       await page.keyboard.press('ArrowRight');
       await expect(spoken).toHaveText(sentences[0].tokens[0].text);
@@ -160,7 +184,7 @@ test.describe('Picture-book reader', () => {
       await page.keyboard.press('ArrowRight');
       await expect(spoken).toHaveText(sentences[0].tokens[1].text);
       await pressTwice(page, 'ArrowRight');
-      await expect(page.getByTestId('page-bar')).toContainText(/2 \/ \d+/);
+      await expect(page.getByTestId('page-count')).toHaveText(/^2 \//);
     });
   });
 });
