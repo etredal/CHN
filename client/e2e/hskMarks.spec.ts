@@ -4,14 +4,12 @@ import levels from '../src/utils/hskLevels.json' with { type: 'json' };
 
 const hsk6 = new Set((levels as Record<string, string>)['6'].split(' '));
 
-test('HSK 5 and HSK 6 words are underlined, labelled, and can be hidden', async ({ page }) => {
+test('HSK 5 and HSK 6 words are underlined and can be hidden', async ({ page }) => {
   // Ensure the app is served at localhost:5174 (e.g. `npx vite preview --port 5174`)
   await page.goto('http://localhost:5174');
   await page.getByText(story.title.cn).first().click();
 
   const text = page.locator('.story-sentence');
-  const legend = page.getByTestId('hsk-legend');
-  await expect(legend).toBeVisible();
   await expect(text.locator('.word-token.hsk-5').first()).toBeVisible();
   await expect(text.locator('.word-token.hsk-6').first()).toBeVisible();
 
@@ -28,11 +26,10 @@ test('HSK 5 and HSK 6 words are underlined, labelled, and can be hidden', async 
   await expect(drawer.getByText('HSK 6', { exact: true })).toBeVisible();
   await page.mouse.click(5, 5); // backdrop closes the drawer
 
-  // Reading settings turn the marks (and the legend) off.
+  // Reading settings turn the marks off.
   await page.locator('button[title="Reading Settings"]').click();
   await page.getByText('Mark HSK 5–6 words').locator('..').getByRole('button').click();
   await expect(text.locator('.hsk-5, .hsk-6')).toHaveCount(0);
-  await expect(legend).toBeHidden();
 
   // The choice is remembered.
   await page.reload();

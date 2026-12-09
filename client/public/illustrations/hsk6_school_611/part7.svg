@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>A sunny afternoon at a primary school gate, a parent holding a small child's hand as they walk home under leafy trees</title>
+  <defs>
+    <linearGradient id="p7sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd0f0"/><stop offset="1" stop-color="#fff1c8"/>
+    </linearGradient>
+    <radialGradient id="p7sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6c2"/><stop offset=".35" stop-color="#ffe38a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe38a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="p7path" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9d3a8"/><stop offset="1" stop-color="#d4b582"/>
+    </linearGradient>
+    <linearGradient id="p7leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc46a"/><stop offset="1" stop-color="#4f9a4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#p7sky)"/>
+  <circle cx="660" cy="90" r="120" fill="url(#p7sun)"/>
+  <!-- low school building behind the gate -->
+  <rect x="180" y="170" width="440" height="140" fill="#f7e3c4"/>
+  <rect x="170" y="160" width="460" height="14" fill="#e2785a"/>
+  <g fill="#9fd0ea">
+    <rect x="205" y="195" width="44" height="40" rx="4"/><rect x="270" y="195" width="44" height="40" rx="4"/>
+    <rect x="486" y="195" width="44" height="40" rx="4"/><rect x="551" y="195" width="44" height="40" rx="4"/>
+  </g>
+  <g fill="#ffb86b"><rect x="205" y="250" width="44" height="12"/><rect x="551" y="250" width="44" height="12"/></g>
+  <!-- grass -->
+  <rect x="0" y="300" width="800" height="150" fill="#9ccf7a"/>
+  <path d="M330 450 L370 300 H430 L470 450 Z" fill="url(#p7path)"/>
+  <!-- gate pillars and arch -->
+  <rect x="300" y="170" width="34" height="140" fill="#e2785a"/><rect x="466" y="170" width="34" height="140" fill="#e2785a"/>
+  <path d="M300 172 Q400 100 500 172 L500 186 Q400 118 300 186 Z" fill="#e2785a"/>
+  <circle cx="400" cy="130" r="12" fill="#ffd34d"/>
+  <!-- open gate wings -->
+  <g stroke="#5a6a7a" stroke-width="3" fill="none">
+    <path d="M334 210 L290 225 V300 L334 300 Z"/><line x1="312" y1="218" x2="312" y2="300"/>
+    <path d="M466 210 L510 225 V300 L466 300 Z"/><line x1="488" y1="218" x2="488" y2="300"/>
+  </g>
+  <!-- trees -->
+  <rect x="80" y="220" width="16" height="100" fill="#8a5a3a"/>
+  <circle cx="88" cy="200" r="60" fill="url(#p7leaf)"/><circle cx="50" cy="230" r="36" fill="url(#p7leaf)"/>
+  <rect x="700" y="230" width="16" height="90" fill="#8a5a3a"/>
+  <circle cx="708" cy="210" r="54" fill="url(#p7leaf)"/><circle cx="750" cy="240" r="34" fill="url(#p7leaf)"/>
+  <!-- flowers -->
+  <g fill="#ff8aa0"><circle cx="160" cy="330" r="6"/><circle cx="200" cy="345" r="6"/><circle cx="600" cy="335" r="6"/><circle cx="640" cy="350" r="6"/></g>
+  <g fill="#ffd34d"><circle cx="180" cy="355" r="5"/><circle cx="620" cy="320" r="5"/><circle cx="250" cy="330" r="5"/></g>
+  <!-- parent and child walking out, hand in hand -->
+  <g fill="#3a4a5e">
+    <circle cx="390" cy="292" r="16"/>
+    <path d="M372 308 h36 l8 70 h-52 z"/>
+    <rect x="374" y="376" width="12" height="52"/><rect x="396" y="376" width="12" height="52"/>
+  </g>
+  <g fill="#4a5f7a">
+    <circle cx="440" cy="340" r="12"/>
+    <path d="M428 352 h24 l5 42 h-34 z"/>
+    <rect x="429" y="392" width="9" height="34"/><rect x="443" y="392" width="9" height="34"/>
+  </g>
+  <rect x="448" y="352" width="16" height="24" rx="5" fill="#ff8a5a"/>
+  <path d="M412 330 Q422 352 430 360" fill="none" stroke="#3a4a5e" stroke-width="8" stroke-linecap="round"/>
+  <!-- long afternoon shadows -->
+  <g fill="#2e5a3a" opacity=".2">
+    <ellipse cx="370" cy="432" rx="40" ry="6"/><ellipse cx="425" cy="430" rx="28" ry="5"/>
+  </g>
+</svg>

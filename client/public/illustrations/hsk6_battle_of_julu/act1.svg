@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Winter, 207 BC: the walled city of Julu surrounded by the tents and black banners of a vast Qin army, while the allied lords' troops hang back on a snowy hill, watching</title>
+  <defs>
+    <linearGradient id="j1sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5670"/><stop offset=".7" stop-color="#9aa4b4"/><stop offset="1" stop-color="#c9cfd8"/>
+    </linearGradient>
+    <linearGradient id="j1plain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c3c8cf"/><stop offset="1" stop-color="#8d939d"/>
+    </linearGradient>
+    <linearGradient id="j1wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8b7a62"/><stop offset="1" stop-color="#5e5140"/>
+    </linearGradient>
+    <linearGradient id="j1hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6e9ee"/><stop offset="1" stop-color="#a9b0bb"/>
+    </linearGradient>
+    <pattern id="j1ranks" width="12" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="4" r="3.5" fill="#26262a"/><rect x="2.5" y="7" width="7" height="9" fill="#26262a"/>
+    </pattern>
+    <pattern id="j1snow" width="50" height="50" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="12" r="1.6" fill="#fff" opacity=".7"/><circle cx="35" cy="38" r="1.2" fill="#fff" opacity=".6"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#j1sky)"/>
+  <!-- far mountains -->
+  <path d="M0 210 L90 160 L170 195 L270 150 L380 190 L500 145 L620 185 L720 155 L800 180 L800 240 L0 240 Z" fill="#7a8396" opacity=".7"/>
+  <rect x="0" y="225" width="800" height="225" fill="url(#j1plain)"/>
+  <!-- walled city of Julu -->
+  <rect x="430" y="185" width="200" height="70" fill="url(#j1wall)"/>
+  <g fill="#5e5140">
+    <rect x="430" y="177" width="12" height="10"/><rect x="452" y="177" width="12" height="10"/><rect x="474" y="177" width="12" height="10"/>
+    <rect x="496" y="177" width="12" height="10"/><rect x="574" y="177" width="12" height="10"/><rect x="596" y="177" width="12" height="10"/><rect x="618" y="177" width="12" height="10"/>
+  </g>
+  <path d="M500 185 L515 150 L545 150 L560 185 Z" fill="#4a3f31"/><path d="M505 152 L530 136 L555 152 Z" fill="#3a3128"/>
+  <rect x="516" y="222" width="28" height="33" rx="14" fill="#2e271f"/>
+  <!-- Qin camps: rows of tents ringing the city -->
+  <g fill="#3b3a3c">
+    <path d="M330 270 l18 -26 l18 26 z"/><path d="M370 275 l18 -26 l18 26 z"/><path d="M410 280 l18 -26 l18 26 z"/>
+    <path d="M450 284 l18 -26 l18 26 z"/><path d="M490 286 l18 -26 l18 26 z"/><path d="M530 286 l18 -26 l18 26 z"/>
+    <path d="M570 284 l18 -26 l18 26 z"/><path d="M610 280 l18 -26 l18 26 z"/><path d="M650 275 l18 -26 l18 26 z"/>
+    <path d="M690 268 l18 -26 l18 26 z"/><path d="M380 240 l14 -20 l14 20 z"/><path d="M660 238 l14 -20 l14 20 z"/>
+    <path d="M400 214 l12 -17 l12 17 z"/><path d="M650 212 l12 -17 l12 17 z"/><path d="M730 250 l16 -22 l16 22 z"/>
+  </g>
+  <!-- Qin soldiers in ranks -->
+  <g fill="#26262a">
+    <rect x="340" y="300" width="400" height="16" fill="url(#j1ranks)"/><rect x="362" y="318" width="360" height="16" fill="url(#j1ranks)"/>
+  </g>
+  <!-- black Qin banners -->
+  <g stroke="#2a2a2c" stroke-width="2">
+    <line x1="350" y1="300" x2="350" y2="240"/><line x1="450" y1="300" x2="450" y2="236"/><line x1="560" y1="300" x2="560" y2="236"/>
+    <line x1="660" y1="300" x2="660" y2="238"/><line x1="730" y1="300" x2="730" y2="244"/><line x1="410" y1="224" x2="410" y2="186"/><line x1="660" y1="222" x2="660" y2="184"/>
+  </g>
+  <g fill="#151517">
+    <path d="M350 240 l26 5 l-26 10 z"/><path d="M450 236 l26 5 l-26 10 z"/><path d="M560 236 l26 5 l-26 10 z"/>
+    <path d="M660 238 l26 5 l-26 10 z"/><path d="M730 244 l26 5 l-26 10 z"/><path d="M410 186 l18 4 l-18 8 z"/><path d="M660 184 l18 4 l-18 8 z"/>
+  </g>
+  <!-- campfire smoke -->
+  <g fill="#6a6f78" opacity=".35">
+    <ellipse cx="470" cy="245" rx="30" ry="8"/><ellipse cx="600" cy="240" rx="34" ry="9"/>
+  </g>
+  <!-- foreground hill with hesitant allied lords -->
+  <path d="M0 330 Q120 280 260 300 Q320 310 340 450 L0 450 Z" fill="url(#j1hill)"/>
+  <g fill="#2f3440">
+    <circle cx="80" cy="282" r="8"/><path d="M70 291 h20 l5 38 h-30 z"/>
+    <circle cx="118" cy="278" r="8"/><path d="M108 287 h20 l5 40 h-30 z"/>
+    <circle cx="160" cy="282" r="8"/><path d="M150 291 h20 l5 38 h-30 z"/>
+    <circle cx="200" cy="290" r="8"/><path d="M190 299 h20 l5 34 h-30 z"/>
+    <path d="M24 318 h44 v14 h-44 z"/><circle cx="34" cy="336" r="9"/><path d="M58 318 l10 -14 h6 l-8 14 z"/>
+  </g>
+  <!-- drooping allied banners in varied colours -->
+  <g stroke="#3a3328" stroke-width="2.5">
+    <line x1="95" y1="330" x2="95" y2="245"/><line x1="140" y1="328" x2="140" y2="240"/><line x1="182" y1="330" x2="182" y2="250"/>
+  </g>
+  <path d="M95 245 q12 2 10 30 q-5 -2 -10 0 z" fill="#3f6fa8"/>
+  <path d="M140 240 q12 2 10 32 q-5 -2 -10 0 z" fill="#5d8a4a"/>
+  <path d="M182 250 q12 2 10 28 q-5 -2 -10 0 z" fill="#c9a640"/>
+  <rect width="800" height="450" fill="url(#j1snow)"/>
+</svg>

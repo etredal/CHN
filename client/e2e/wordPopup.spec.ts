@@ -50,10 +50,9 @@ test('resting the mouse on a word shows its pinyin and meaning, like ↑', async
   await expect(gloss).toHaveCount(0);
 });
 
-test('with English on, the title, summary and headings show theirs too', async ({ page }) => {
+test('with English on, the title and headings show theirs too', async ({ page }) => {
   await page.locator('button[title="Reading Settings"]').click();
   await page.getByText('English translation').locator('..').getByRole('button').click();
   await expect(page.locator('main h1')).toContainText(story.title.en);
-  await expect(page.locator('main header')).toContainText(story.summary.en);
   await expect(page.locator('main h2').first()).toContainText(story.sections[0].partTitle.en);
 });

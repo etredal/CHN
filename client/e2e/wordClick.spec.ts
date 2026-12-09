@@ -10,7 +10,8 @@ const spokenTokens = hsk6ZhuangziOak.sections
   .flatMap(s => s.tokens)
   .filter(t => !PUNCT.test(t.text));
 
-const WORD_INDEX = 150;
+// 土地庙, on the first page.
+const WORD_INDEX = 14;
 const wordAudio = hsk6ZhuangziOak.wordAudio!;
 
 declare global {

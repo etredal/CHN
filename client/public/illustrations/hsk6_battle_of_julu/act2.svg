@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Xiang Yu stands on the bank of the Zhang River with his sword raised, as the army's boats sink behind him, cooking cauldrons lie smashed and the camp burns</title>
+  <defs>
+    <linearGradient id="j2sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b1d28"/><stop offset=".55" stop-color="#8a3b2a"/><stop offset="1" stop-color="#e0773a"/>
+    </linearGradient>
+    <linearGradient id="j2river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6c4a43"/><stop offset="1" stop-color="#2c2530"/>
+    </linearGradient>
+    <linearGradient id="j2bank" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a3428"/><stop offset="1" stop-color="#1f1612"/>
+    </linearGradient>
+    <radialGradient id="j2fire" cx=".5" cy="1" r=".9">
+      <stop offset="0" stop-color="#fff0a8"/><stop offset=".35" stop-color="#ffa53a"/><stop offset="1" stop-color="#d4402a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#j2sky)"/>
+  <!-- smoke -->
+  <g fill="#3a2a2c" opacity=".55">
+    <ellipse cx="640" cy="90" rx="150" ry="40"/><ellipse cx="560" cy="140" rx="110" ry="30"/><ellipse cx="720" cy="160" rx="90" ry="26"/>
+  </g>
+  <!-- far bank: burning camp -->
+  <path d="M380 220 L800 205 L800 245 L380 245 Z" fill="#3a2620"/>
+  <ellipse cx="600" cy="200" rx="210" ry="60" fill="url(#j2fire)" opacity=".8"/>
+  <g fill="#2a1b17">
+    <path d="M470 238 l24 -36 l24 36 z"/><path d="M560 236 l28 -42 l28 42 z"/><path d="M660 236 l24 -36 l24 36 z"/><path d="M730 236 l20 -30 l20 30 z"/>
+  </g>
+  <g fill="#ffb347">
+    <path d="M480 214 q8 -24 14 -34 q4 16 12 22 q-6 12 -26 12 z"/><path d="M572 206 q10 -30 18 -42 q6 20 14 28 q-8 14 -32 14 z"/>
+    <path d="M668 212 q8 -22 14 -32 q4 14 12 20 q-6 12 -26 12 z"/>
+  </g>
+  <!-- river -->
+  <rect x="0" y="245" width="800" height="205" fill="url(#j2river)"/>
+  <g stroke="#e8935a" stroke-width="2" opacity=".35">
+    <line x1="420" y1="270" x2="520" y2="270"/><line x1="560" y1="300" x2="700" y2="300"/><line x1="300" y1="330" x2="420" y2="330"/>
+  </g>
+  <!-- sinking boats -->
+  <g fill="#2a1c16">
+    <path d="M420 290 L520 262 L528 278 L432 306 Z"/><line x1="470" y1="276" x2="490" y2="226" stroke="#2a1c16" stroke-width="4"/>
+    <path d="M590 328 L650 290 L664 300 L604 340 Z"/>
+    <path d="M300 300 q40 10 80 0 l-8 14 q-32 6 -64 0 z" transform="rotate(14 340 306)"/>
+  </g>
+  <g fill="none" stroke="#c99068" stroke-width="2" opacity=".6">
+    <ellipse cx="475" cy="296" rx="70" ry="8"/><ellipse cx="628" cy="330" rx="50" ry="7"/><ellipse cx="340" cy="320" rx="50" ry="6"/>
+  </g>
+  <!-- near bank -->
+  <path d="M0 330 Q200 345 330 380 Q400 400 420 450 L0 450 Z" fill="url(#j2bank)"/>
+  <!-- smashed cauldrons -->
+  <g fill="#5a5048">
+    <path d="M250 395 a34 22 0 0 0 68 0 l-10 -8 l-12 10 l-12 -14 l-12 12 z"/>
+    <path d="M340 430 q4 -14 22 -16 l8 12 z"/><path d="M370 420 q12 -6 22 4 l-14 8 z"/>
+  </g>
+  <g stroke="#5a5048" stroke-width="5" stroke-linecap="round">
+    <line x1="262" y1="415" x2="256" y2="432"/><line x1="306" y1="415" x2="312" y2="432"/>
+  </g>
+  <path d="M232 400 l12 -6 l6 10 z M326 382 l10 4 l-6 8 z" fill="#5a5048"/>
+  <!-- Xiang Yu with raised sword -->
+  <g fill="#120c0c">
+    <circle cx="130" cy="246" r="15"/>
+    <path d="M112 236 q18 -22 36 0 z"/><rect x="128" y="218" width="4" height="12"/>
+    <path d="M110 262 h40 l14 80 h-68 z"/>
+    <path d="M146 266 L186 222 L194 230 L156 276 Z"/>
+    <rect x="108" y="340" width="14" height="56"/><rect x="138" y="340" width="14" height="56"/>
+    <path d="M112 266 q-38 30 -52 80 l18 4 q10 -40 40 -66 z"/>
+  </g>
+  <path d="M186 224 L238 150 L244 154 L192 230 Z" fill="#e9e2d0"/>
+  <rect x="180" y="220" width="16" height="6" fill="#120c0c" transform="rotate(-55 188 223)"/>
+  <!-- embers -->
+  <g fill="#ffcf6a" opacity=".8">
+    <circle cx="420" cy="120" r="2"/><circle cx="500" cy="80" r="1.6"/><circle cx="700" cy="60" r="2"/><circle cx="300" cy="160" r="1.4"/><circle cx="760" cy="110" r="1.6"/>
+  </g>
+</svg>

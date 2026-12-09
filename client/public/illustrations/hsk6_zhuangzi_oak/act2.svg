@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>The ancient, "useless" oak thrives and spreads wide, while nearby the straight cinnamon and lacquer trees have been felled to stumps; a robed sage, Zhuangzi, sits quietly in contemplation beneath the oak</title>
+  <defs>
+    <linearGradient id="z2sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe0dc"/><stop offset=".7" stop-color="#eef0dc"/><stop offset="1" stop-color="#f6f0d8"/>
+    </linearGradient>
+    <radialGradient id="z2crown" cx=".45" cy=".4" r=".65">
+      <stop offset="0" stop-color="#7d9a58"/><stop offset="1" stop-color="#3a5634"/>
+    </radialGradient>
+    <linearGradient id="z2bark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3626"/><stop offset=".5" stop-color="#6e5238"/><stop offset="1" stop-color="#3d2c1f"/>
+    </linearGradient>
+    <linearGradient id="z2ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b3b27c"/><stop offset="1" stop-color="#7e7f4e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#z2sky)"/>
+  <!-- misty mountains in ink-wash tones -->
+  <path d="M0 250 Q80 170 160 230 Q240 150 330 225 Q420 160 520 230 Q600 160 680 220 Q740 180 800 210 L800 300 L0 300 Z" fill="#b5c3b6"/>
+  <path d="M0 270 Q120 230 240 262 Q380 220 520 262 Q660 228 800 256 L800 300 L0 300 Z" fill="#a2b2a3"/>
+  <rect x="0" y="290" width="800" height="160" fill="url(#z2ground)"/>
+  <!-- the oak: huge, crooked, flourishing -->
+  <g fill="url(#z2crown)">
+    <ellipse cx="230" cy="110" rx="220" ry="85"/><ellipse cx="120" cy="160" rx="130" ry="55"/><ellipse cx="360" cy="155" rx="140" ry="55"/>
+    <ellipse cx="240" cy="50" rx="150" ry="45"/>
+  </g>
+  <g fill="#9ab46a" opacity=".45"><ellipse cx="200" cy="70" rx="80" ry="20"/><ellipse cx="330" cy="125" rx="60" ry="16"/></g>
+  <path d="M180 345 Q200 270 170 220 Q150 185 90 170 L104 158 Q170 175 200 215 Q210 170 190 120 L212 118 Q236 180 232 215 Q270 165 350 150 L354 164 Q280 185 258 240 Q246 290 280 345 Z" fill="url(#z2bark)"/>
+  <g fill="none" stroke="#2e2116" stroke-width="3" opacity=".6"><path d="M200 330 q-12 -40 4 -80"/><circle cx="224" cy="276" r="9"/><circle cx="238" cy="240" r="5"/></g>
+  <path d="M150 350 q40 -14 80 -10 q30 -4 80 10 z" fill="#3d2c1f"/>
+  <!-- Zhuangzi seated in meditation -->
+  <g fill="#2a3a3a">
+    <circle cx="350" cy="318" r="11"/><path d="M342 310 q8 -14 16 0 z"/><rect x="347" y="296" width="6" height="8" rx="2"/>
+    <path d="M336 330 q14 -6 28 0 l12 34 h-52 z"/>
+    <path d="M318 362 q32 -10 64 0 v8 h-64 z"/>
+  </g>
+  <path d="M350 330 q6 10 0 20" fill="none" stroke="#e8e2cf" stroke-width="2" opacity=".6"/>
+  <!-- felled straight trees: stumps and logs -->
+  <g fill="#9c7a52">
+    <rect x="520" y="320" width="26" height="26"/><rect x="600" y="312" width="22" height="24"/><rect x="680" y="326" width="28" height="26"/><rect x="740" y="306" width="20" height="22"/>
+  </g>
+  <g fill="#e2c69a">
+    <ellipse cx="533" cy="320" rx="13" ry="5"/><ellipse cx="611" cy="312" rx="11" ry="4"/><ellipse cx="694" cy="326" rx="14" ry="5"/><ellipse cx="750" cy="306" rx="10" ry="4"/>
+  </g>
+  <g fill="none" stroke="#b08a5c" stroke-width="1.5"><ellipse cx="533" cy="320" rx="6" ry="2.4"/><ellipse cx="694" cy="326" rx="7" ry="2.6"/></g>
+  <!-- logs on the ground -->
+  <rect x="540" y="372" width="180" height="16" rx="8" fill="#8a6a46"/><ellipse cx="720" cy="380" rx="6" ry="8" fill="#e2c69a"/>
+  <rect x="580" y="392" width="160" height="14" rx="7" fill="#7a5c3c"/><ellipse cx="740" cy="399" rx="5" ry="7" fill="#e2c69a"/>
+  <!-- axe resting in a stump -->
+  <line x1="603" y1="312" x2="628" y2="280" stroke="#5a4030" stroke-width="4"/><path d="M596 314 l10 -14 l10 8 z" fill="#6c7378"/>
+  <!-- scattered leaves -->
+  <g fill="#6f8a4c"><ellipse cx="460" cy="360" rx="5" ry="2.5"/><ellipse cx="420" cy="400" rx="5" ry="2.5"/><ellipse cx="90" cy="390" rx="5" ry="2.5"/></g>
+</svg>
