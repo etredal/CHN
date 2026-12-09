@@ -27,8 +27,8 @@ test.describe('Global pinyin toggle', () => {
     expect(rt!.y).toBeGreaterThan(base.y + base.height / 2);
 
     // In-context readings: 登上了 is "le", not the isolated "liǎo".
-    // (Text content includes the pinyin, so find the word by its title.)
-    const le = page.locator('.word-token[title^="了 ("]').first();
+    // (Text content includes the pinyin, so find the word by its data-word.)
+    const le = page.locator('.word-token[data-word="了"]').first();
     await expect(le.locator('rt')).toHaveText('le');
     // Non-Chinese text gets no pinyin.
     await expect(page.locator('.word-token', { hasText: 'Z282' }).locator('rt')).toHaveCount(0);
@@ -40,7 +40,7 @@ test.describe('Global pinyin toggle', () => {
     // Turning it off in the reading settings menu turns it off everywhere.
     await page.locator('button').filter({ hasText: /^正文/ }).click();
     await page.locator('button[title="Reading Settings"]').click();
-    await page.getByRole('button', { name: '隐藏', exact: true }).click();
+    await page.getByRole('button', { name: 'Hide', exact: true }).click();
     await expect(page.locator('rt')).toHaveCount(0);
     await expect(page.locator('button[title="Show pinyin"]')).toHaveAttribute('aria-pressed', 'false');
 

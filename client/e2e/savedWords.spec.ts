@@ -26,10 +26,12 @@ test('words saved to the vocab list are marked everywhere in the story', async (
   await occurrences.first().click();
   await page.locator('button[title="Save to Flashcards"]').first().click();
   await expect(saved).toHaveCount(onPage);
-  await expect(occurrences.first()).toHaveAttribute('title', /已在生词本/);
+  // Hovering a saved word says so.
+  await page.mouse.click(5, 5); // backdrop closes the drawer
+  await occurrences.first().hover();
+  await expect(page.getByTestId('word-hover-card')).toContainText('已在生词本');
 
   // Still marked after leaving and reopening the story.
-  await page.mouse.click(5, 5); // backdrop closes the drawer
   await page.getByText('返回文库').click();
   await page.getByText(story.title.cn).click();
   await expect(saved).toHaveCount(onPage);

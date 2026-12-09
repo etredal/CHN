@@ -62,42 +62,43 @@ const WordDrawerBody: React.FC<WordDrawerProps & { token: WordToken }> = ({ toke
     }
   };
 
+  const iconButton = 'whitespace-nowrap flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-sm font-medium transition-colors disabled:opacity-60';
+
   return (
     <div role="dialog" aria-modal="true" aria-label={token.text} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
       {/* Background click to dismiss */}
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Drawer content */}
-      <div className="relative z-10 w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[85vh] flex flex-col">
+      <div className="relative z-10 w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[85vh] flex flex-col">
         {/* Mobile handle */}
-        <div className="sm:hidden w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-3 mb-1" />
+        <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-2.5" />
 
-        {/* Header bar */}
-        <div className="px-6 pt-4 pb-3 flex items-start justify-between border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <div className="flex items-center gap-3">
-              <h2 className="text-3xl font-bold text-slate-900 dark:text-white font-chinese-sans">
+        {/* Header: the word, its pinyin and level; save and close */}
+        <div className="px-5 pt-4 pb-3 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-baseline flex-wrap gap-x-3 gap-y-1">
+              <h2 className="text-3xl font-bold leading-tight text-slate-900 dark:text-white font-chinese-sans">
                 {token.text}
               </h2>
+              {token.pinyin && token.pinyin !== token.text && (
+                <span className="text-lg text-amber-600 dark:text-amber-400 font-sans">{token.pinyin}</span>
+              )}
+            </div>
+            <div className="flex items-center gap-2 mt-1.5 text-xs">
               {level && (
-                <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                <span className="px-2 py-0.5 font-semibold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
                   {level}
                 </span>
               )}
-            </div>
-
-            <div className="flex items-center gap-2 mt-1">
-              <span className="px-2 py-0.5 text-sm font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                {token.pinyin}
-              </span>
               {/* A tone belongs to one syllable, so only label single characters. */}
               {Array.from(token.text).length === 1 && token.tone >= 1 && token.tone <= 5 && (
-                <span className="text-xs text-slate-400">{token.tone === 5 ? '轻声' : `第 ${token.tone} 声`}</span>
+                <span className="text-slate-400">{token.tone === 5 ? '轻声' : `第 ${token.tone} 声`}</span>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={handleToggleSave}
               className={`p-2 rounded-xl border transition-all ${
@@ -119,63 +120,56 @@ const WordDrawerBody: React.FC<WordDrawerProps & { token: WordToken }> = ({ toke
           </div>
         </div>
 
-        {/* Body content */}
-        <div className="px-6 py-4 overflow-y-auto space-y-4">
-          {/* Audio controls */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleSpeak(false)}
-              disabled={isPlayingAudio}
-              className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors"
-            >
-              <Volume2 className="w-4 h-4 text-amber-500" />
-              <span>标准发音</span>
-            </button>
-            <button
-              onClick={() => handleSpeak(true)}
-              disabled={isPlayingAudio}
-              className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors"
-            >
-              <Volume2 className="w-4 h-4 text-blue-500" />
-              <span>慢速 (0.6x)</span>
-            </button>
-          </div>
-
+        {/* Audio: the word, slowly, and the story from this word */}
+        <div className={`px-5 pb-3 grid gap-2 border-b ${onPlayFromHere ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'} border-slate-100 dark:border-slate-800`}>
+          <button
+            onClick={() => handleSpeak(false)}
+            disabled={isPlayingAudio}
+            className={`${iconButton} bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200`}
+          >
+            <Volume2 className="w-4 h-4 text-amber-500" />
+            <span>标准发音</span>
+          </button>
+          <button
+            onClick={() => handleSpeak(true)}
+            disabled={isPlayingAudio}
+            className={`${iconButton} bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200`}
+          >
+            <Volume2 className="w-4 h-4 text-blue-500" />
+            <span>慢速 (0.6x)</span>
+          </button>
           {onPlayFromHere && (
-            <div>
-              <button
-                onClick={() => {
-                  onPlayFromHere();
-                  onClose();
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-sm font-medium transition-colors"
-              >
-                <PlayCircle className="w-4 h-4" />
-                <span>从这里播放</span>
-              </button>
-              <p className="mt-1 text-center text-[11px] text-slate-400 font-chinese-sans">
-                提示：在正文中长按任意词语，也可以直接从那里播放
-              </p>
-            </div>
+            <button
+              onClick={() => {
+                onPlayFromHere();
+                onClose();
+              }}
+              title="提示：在正文中长按任意词语，也可以直接从那里播放"
+              className={`${iconButton} col-span-2 sm:col-span-1 border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40`}
+            >
+              <PlayCircle className="w-4 h-4" />
+              <span>从这里播放</span>
+            </button>
           )}
+        </div>
 
+        {/* Body content */}
+        <div className="px-5 py-4 overflow-y-auto space-y-5">
           {/* Definitions */}
-          <div>
-            <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-              释义
-            </h4>
+          <section>
+            <h4 className="text-xs font-semibold text-slate-400 tracking-wider mb-2">释义</h4>
             {details.fromParts && (
               <p className="mb-1.5 text-xs text-slate-400 font-chinese-sans">词典未单独收录，按组成部分解释：</p>
             )}
             {details.definitions.length > 0 ? (
-              <ul className="space-y-1.5">
+              <ol className="space-y-1 text-[15px] leading-snug text-slate-800 dark:text-slate-100">
                 {details.definitions.map((def, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-200">
-                    <span className="text-amber-500 font-bold">•</span>
+                  <li key={idx} className="flex gap-2">
+                    <span className="w-4 shrink-0 text-right text-xs leading-[1.6] font-semibold text-amber-500">{idx + 1}</span>
                     <span>{def}</span>
                   </li>
                 ))}
-              </ul>
+              </ol>
             ) : details.loading ? (
               <p className="text-sm text-slate-400 font-chinese-sans animate-pulse">查询中…</p>
             ) : (
@@ -192,53 +186,40 @@ const WordDrawerBody: React.FC<WordDrawerProps & { token: WordToken }> = ({ toke
                 {' '}(CC BY-SA 4.0)
               </p>
             )}
-          </div>
+          </section>
 
           {/* Character Breakdown (for multi-character words) */}
           {details.characters.length > 0 && (
-            <div>
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                字义分解
-              </h4>
-              <div className="grid grid-cols-2 gap-2">
+            <section>
+              <h4 className="text-xs font-semibold text-slate-400 tracking-wider mb-2">字义分解</h4>
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-100 dark:border-slate-800">
                 {details.characters.map((ch, idx) => (
-                  <div key={idx} className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-                    <div className="flex items-baseline justify-between">
-                      <span className="font-bold text-slate-900 dark:text-white font-chinese-sans">{ch.char}</span>
-                      <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">{ch.pinyin}</span>
-                    </div>
+                  <li key={idx} className="flex items-baseline gap-3 px-3 py-2">
+                    <span className="text-lg font-bold text-slate-900 dark:text-white font-chinese-sans">{ch.char}</span>
+                    <span className="w-12 shrink-0 text-sm text-amber-600 dark:text-amber-400">{ch.pinyin}</span>
                     {ch.definition && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{ch.definition}</p>
+                      <span className="min-w-0 text-sm text-slate-500 dark:text-slate-400 line-clamp-2">{ch.definition}</span>
                     )}
-                  </div>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ul>
+            </section>
           )}
 
           {/* Context Sentence */}
           {sentenceContext && (
-            <div>
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+            <section>
+              <h4 className="text-xs font-semibold text-slate-400 tracking-wider mb-2 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>语境例句</span>
               </h4>
-              <div className="p-3 rounded-xl bg-amber-50/50 dark:bg-slate-800/40 border border-amber-100 dark:border-slate-800 text-sm">
-                <p className="text-slate-800 dark:text-slate-100 font-chinese-sans leading-relaxed"><ChineseText text={sentenceContext.cn} en={sentenceContext.en} /></p>
+              <div className="px-3.5 py-3 rounded-xl bg-amber-50/60 dark:bg-slate-800/40 border border-amber-100 dark:border-slate-800">
+                <p className="word-drawer-example text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 font-chinese-sans">
+                  <ChineseText text={sentenceContext.cn} en={sentenceContext.en} />
+                </p>
               </div>
-            </div>
+            </section>
           )}
-        </div>
-
-        {/* Footer save status */}
-        <div className="px-6 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-          <span>{saved ? '✓ 已保存至 SRS 复习卡片' : '点击右上角书签可加入复习库'}</span>
-          <button
-            onClick={handleToggleSave}
-            className="font-medium text-amber-600 dark:text-amber-400 hover:underline"
-          >
-            {saved ? '取消收藏' : '收藏此词'}
-          </button>
         </div>
       </div>
     </div>

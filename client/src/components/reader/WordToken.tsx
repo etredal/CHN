@@ -4,6 +4,7 @@ import { usePinyinVisible, useSettings } from '../../context/SettingsContext';
 import { hskLevelOf } from '../../utils/hsk';
 import { isPunctuation } from '../../utils/punctuation';
 import { useSavedWords } from '../../utils/useSavedWords';
+import { hoverWord, clearHover } from '../../utils/wordHover';
 
 interface WordTokenProps {
   token: IWordToken;
@@ -85,7 +86,6 @@ export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPres
       if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > MOVE_TOLERANCE_PX) cancelPress();
     },
     onPointerUp: cancelPress,
-    onPointerLeave: cancelPress,
     onPointerCancel: cancelPress,
     // Stop the phone's long-press menu from opening over the text.
     onContextMenu: (e: React.MouseEvent) => {
@@ -96,8 +96,18 @@ export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPres
   return (
     <span
         {...pressHandlers}
+        data-word={token.text}
+        // Resting the mouse on a word shows its meaning (see WordHoverCard).
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') hoverWord(token, e.currentTarget);
+        }}
+        onPointerLeave={() => {
+          cancelPress();
+          clearHover();
+        }}
         onClick={(e) => {
           e.stopPropagation();
+          clearHover();
           if (longPressed.current) {
             longPressed.current = false;
             return;
@@ -105,8 +115,6 @@ export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPres
           onClick(token);
         }}
         className={`word-token${isTarget ? ' is-target' : ''}${hskClass}${isSaved ? ' is-saved' : ''}${highlight ? ' is-spoken' : ''}${onLongPress ? ' can-hold' : ''}`}
-        // The hover tooltip only reveals pinyin when pinyin is switched on.
-        title={(showPinyin && token.pinyin && token.pinyin !== token.text ? `${token.text} (${token.pinyin})` : token.text) + (hskClass ? ` · ${level}` : "") + (isSaved ? " · 已在生词本" : "")}
       >
       {renderContent()}
     </span>

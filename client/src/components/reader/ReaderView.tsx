@@ -3,6 +3,8 @@ import type { LongStory, WordToken, Sentence } from '../../types';
 import { SentenceBlock } from './SentenceBlock';
 import { WordLine } from './WordLine';
 import { WordDrawer } from './WordDrawer';
+import { WordHoverCard } from './WordHoverCard';
+import { EnglishLine } from '../common/ChineseText';
 import { GrammarTab } from './GrammarTab';
 import { QuizTab } from './QuizTab';
 import { useAudioPlayer } from '../../context/AudioPlayerContext';
@@ -52,10 +54,10 @@ interface ReaderViewProps {
   onBack: () => void;
 }
 
-const FONT_SIZE_LABELS = { sm: '小', base: '中', lg: '大', xl: '特大' } as const;
+const FONT_SIZE_LABELS = { sm: 'S', base: 'M', lg: 'L', xl: 'XL' } as const;
 
 export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
-  const { loadStoryAudio, pause, togglePlay, playFrom, isStorySentence, activeSentenceId, isPlaying, seekTo, hasAudioSource } = useAudioPlayer();
+  const { loadStoryAudio, play, pause, togglePlay, playFrom, isStorySentence, activeSentenceId, isPlaying, seekTo, hasAudioSource } = useAudioPlayer();
   const showPinyin = usePinyinVisible();
   const { settings, setPinyinMode, toggleShowEnglish, setFontSize, setTheme, setHskMarks } = useSettings();
 
@@ -212,9 +214,14 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
     loadStoryAudio(story.audioUrl, allSentences);
   }, [story, loadStoryAudio]);
 
+  // Whether the story was playing when the word popup opened, so closing the
+  // popup carries on from the same place.
+  const resumeOnClose = useRef(false);
+
   const handleWordClick = (token: WordToken, sentenceContext?: Sentence) => {
     // Looking a word up shouldn't talk over it: pause the story and leave the
     // playback position where it is.
+    if (!selectedWord) resumeOnClose.current = isPlaying;
     pause();
     // Say the word straight away. Started here, inside the tap, so phones
     // that only allow audio from a user gesture still play it.
@@ -278,7 +285,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
             <button
               onClick={() => setShowSettingsMenu(!showSettingsMenu)}
               aria-expanded={showSettingsMenu}
-              aria-label="阅读设置"
+              aria-label="Reading settings"
               className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
               title="Reading Settings"
             >
@@ -290,7 +297,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
               <div className="absolute right-0 top-full mt-2 w-64 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl z-50 text-sm space-y-4 animate-in fade-in zoom-in-95 duration-150">
                 {/* Pinyin Mode */}
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">拼音显示</span>
+                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Pinyin</span>
                   <div className="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                     <button
                       onClick={() => setPinyinMode('off')}
@@ -298,7 +305,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
                         settings.pinyinMode === 'off' ? 'bg-white dark:bg-slate-700 shadow-xs text-amber-600 dark:text-amber-400' : 'text-slate-500'
                       }`}
                     >
-                      隐藏
+                      Hide
                     </button>
                     <button
                       onClick={() => setPinyinMode('below')}
@@ -306,14 +313,14 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
                         settings.pinyinMode === 'below' ? 'bg-white dark:bg-slate-700 shadow-xs text-amber-600 dark:text-amber-400' : 'text-slate-500'
                       }`}
                     >
-                      显示
+                      Show
                     </button>
                   </div>
                 </div>
 
                 {/* English Global Toggle */}
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">全部英文翻译</span>
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">English translation</span>
                   <button
                     onClick={toggleShowEnglish}
                     className={`p-1.5 rounded-lg border flex items-center gap-1 text-xs font-medium ${
@@ -323,13 +330,13 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
                     }`}
                   >
                     {settings.showEnglish ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                    <span>{settings.showEnglish ? '显示中' : '已隐藏'}</span>
+                    <span>{settings.showEnglish ? 'Shown' : 'Hidden'}</span>
                   </button>
                 </div>
 
                 {/* HSK 5–6 word marks */}
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">标出 HSK 5–6 词</span>
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Mark HSK 5–6 words</span>
                   <button
                     onClick={() => setHskMarks(!settings.hskMarks)}
                     aria-pressed={settings.hskMarks}
@@ -340,13 +347,13 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
                     }`}
                   >
                     {settings.hskMarks ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                    <span>{settings.hskMarks ? '显示中' : '已隐藏'}</span>
+                    <span>{settings.hskMarks ? 'Shown' : 'Hidden'}</span>
                   </button>
                 </div>
 
                 {/* Font Size */}
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">字号大小</span>
+                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Text size</span>
                   <div className="flex items-center justify-between gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                     {(['sm', 'base', 'lg', 'xl'] as const).map(size => (
                       <button
@@ -365,7 +372,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
 
                 {/* Theme Selector */}
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">背景主题</span>
+                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Theme</span>
                   <div className="grid grid-cols-3 gap-1.5">
                     <button
                       onClick={() => setTheme('light')}
@@ -373,7 +380,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
                         settings.theme === 'light' ? 'border-amber-500 bg-slate-100 font-bold' : 'border-slate-200'
                       }`}
                     >
-                      浅色
+                      Light
                     </button>
                     <button
                       onClick={() => setTheme('sepia')}
@@ -381,7 +388,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
                         settings.theme === 'sepia' ? 'border-amber-600 font-bold' : 'border-[#eed9b3]'
                       }`}
                     >
-                      羊皮纸
+                      Sepia
                     </button>
                     <button
                       onClick={() => setTheme('dark')}
@@ -389,7 +396,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
                         settings.theme === 'dark' ? 'border-amber-400 font-bold' : 'border-slate-700'
                       }`}
                     >
-                      夜间
+                      Dark
                     </button>
                   </div>
                 </div>
@@ -458,8 +465,11 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
         {/* Story header: title, one quiet line of details, summary (first page only) */}
         {page === 0 && (
           <header className="text-center mt-4 mb-12">
-            <h1 className={`text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white font-chinese-sans tracking-tight ${showPinyin ? 'leading-[2.2]' : ''}`}>
+            <h1 className={`text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white ${getFontFamilyClass()} tracking-tight ${showPinyin ? 'leading-[2.2]' : ''}`}>
               <WordLine block={story.title} id="title" onWordClick={handleWordClick} />
+              {settings.showEnglish && (
+                <span className="block mt-1 text-xl sm:text-2xl tracking-normal"><EnglishLine text={story.title.en} /></span>
+              )}
             </h1>
             <p className="mt-3 text-xs text-slate-400 dark:text-slate-500 flex items-center justify-center gap-2">
               <span>{story.level}</span>
@@ -470,8 +480,9 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
               <span aria-hidden>·</span>
               <span>约 {story.stats.estimatedReadingTimeMinutes} 分钟</span>
             </p>
-            <p className={`mt-6 text-base text-slate-500 dark:text-slate-400 font-chinese-sans max-w-xl mx-auto ${showPinyin ? 'leading-[2.4]' : 'leading-relaxed'}`}>
+            <p className={`mt-6 text-base text-slate-500 dark:text-slate-400 ${getFontFamilyClass()} max-w-xl mx-auto ${showPinyin ? 'leading-[2.4]' : 'leading-relaxed'}`}>
               <WordLine block={story.summary} id="summary" onWordClick={handleWordClick} />
+              {settings.showEnglish && <EnglishLine text={story.summary.en} />}
             </p>
           </header>
         )}
@@ -492,13 +503,15 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
             {pages[page].map(({ section, paragraphs, startsSection }) => (
               <section key={section.partNumber} className="mb-12">
                 {startsSection ? (
-                  <h2 className={`mb-5 text-base font-semibold text-slate-400 dark:text-slate-500 font-chinese-sans ${showPinyin ? 'leading-[2.4]' : ''}`}>
+                  // Headings keep their own size, whatever the text size setting.
+                  <h2 className={`mb-5 text-base font-semibold text-slate-400 dark:text-slate-500 ${showPinyin ? 'leading-[2.4]' : 'leading-normal'}`}>
                     <WordLine block={section.partTitle} id={`part-${section.partNumber}`} onWordClick={handleWordClick} />
+                    {settings.showEnglish && <EnglishLine text={section.partTitle.en} />}
                   </h2>
                 ) : (
                   // A section carried over from the previous page: a quiet reminder of where we are.
-                  <p className="mb-5 text-xs text-slate-400 dark:text-slate-500 font-chinese-sans">
-                    {section.partTitle.cn}（续）
+                  <p className={`mb-5 text-xs text-slate-400 dark:text-slate-500 ${showPinyin ? 'leading-[2.4]' : 'leading-normal'}`}>
+                    <WordLine block={section.partTitle} id={`part-${section.partNumber}`} onWordClick={handleWordClick} />（续）
                   </p>
                 )}
                 {paragraphs.map(paragraph => (
@@ -598,12 +611,19 @@ export const ReaderView: React.FC<ReaderViewProps> = ({ story, onBack }) => {
         token={selectedWord}
         sentenceContext={selectedSentence}
         wordAudio={story.wordAudio}
-        onPlayFromHere={playFromHere}
+        onPlayFromHere={playFromHere && (() => {
+          resumeOnClose.current = false;
+          playFromHere();
+        })}
         onClose={() => {
           setSelectedWord(null);
           setSelectedSentence(null);
+          if (resumeOnClose.current) play();
+          resumeOnClose.current = false;
         }}
       />
+      {/* Hovering a word with the mouse shows its meaning */}
+      <WordHoverCard disabled={!!selectedWord || activeTab !== 'text'} />
     </div>
   );
 };

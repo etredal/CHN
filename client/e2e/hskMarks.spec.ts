@@ -30,7 +30,7 @@ test('HSK 5 and HSK 6 words are underlined, labelled, and can be hidden', async 
 
   // Reading settings turn the marks (and the legend) off.
   await page.locator('button[title="Reading Settings"]').click();
-  await page.getByText('标出 HSK 5–6 词').locator('..').getByRole('button').click();
+  await page.getByText('Mark HSK 5–6 words').locator('..').getByRole('button').click();
   await expect(text.locator('.hsk-5, .hsk-6')).toHaveCount(0);
   await expect(legend).toBeHidden();
 
