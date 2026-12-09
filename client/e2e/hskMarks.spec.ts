@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { hsk5Hometown as story } from '../src/data/hsk5_hometown';
+// Its first page has words at both levels.
+import { hsk6BattleOfJulu as story } from '../src/data/hsk6_battle_of_julu';
 import levels from '../src/utils/hskLevels.json' with { type: 'json' };
 
 const hsk6 = new Set((levels as Record<string, string>)['6'].split(' '));
