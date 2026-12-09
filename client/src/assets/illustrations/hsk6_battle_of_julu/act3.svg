@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Chu soldiers with red banners charge through clouds of dust into the dark Qin lines, mountains rising behind the battlefield</title>
+  <defs>
+    <linearGradient id="j3sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d7f98"/><stop offset=".6" stop-color="#d9b98a"/><stop offset="1" stop-color="#e8cfa0"/>
+    </linearGradient>
+    <linearGradient id="j3ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b28d5e"/><stop offset="1" stop-color="#6e5236"/>
+    </linearGradient>
+    <radialGradient id="j3dust" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e6cfa4" stop-opacity=".9"/><stop offset="1" stop-color="#e6cfa4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#j3sky)"/>
+  <!-- mountains -->
+  <path d="M0 220 L110 120 L200 190 L300 100 L420 200 L520 130 L640 205 L730 140 L800 180 L800 260 L0 260 Z" fill="#6a7486"/>
+  <path d="M0 250 L150 180 L280 240 L400 170 L560 245 L700 190 L800 230 L800 280 L0 280 Z" fill="#8a8f8f"/>
+  <rect x="0" y="270" width="800" height="180" fill="url(#j3ground)"/>
+  <!-- Qin lines on the right, dark, recoiling -->
+  <g fill="#2b2a2e">
+    <rect x="560" y="268" width="240" height="18" rx="6"/>
+    <circle cx="600" cy="250" r="9"/><path d="M590 258 h20 l4 34 h-28 z"/>
+    <circle cx="650" cy="246" r="9"/><path d="M640 254 h20 l4 36 h-28 z" transform="rotate(10 650 270)"/>
+    <circle cx="700" cy="250" r="9"/><path d="M690 258 h20 l4 34 h-28 z"/>
+    <circle cx="750" cy="246" r="9"/><path d="M740 254 h20 l4 36 h-28 z"/>
+  </g>
+  <g stroke="#2b2a2e" stroke-width="3"><line x1="620" y1="290" x2="640" y2="200"/><line x1="720" y1="290" x2="700" y2="196"/><line x1="780" y1="290" x2="770" y2="210"/></g>
+  <path d="M640 200 l-26 -2 l4 18 z M700 196 l24 2 l-4 18 z" fill="#151517"/>
+  <!-- dust clouds -->
+  <ellipse cx="500" cy="290" rx="190" ry="70" fill="url(#j3dust)"/>
+  <ellipse cx="240" cy="330" rx="220" ry="60" fill="url(#j3dust)"/>
+  <!-- Chu soldiers charging from left -->
+  <g fill="#3a1a14">
+    <circle cx="430" cy="262" r="11"/><path d="M416 272 L446 270 L460 318 L420 322 Z" transform="rotate(-14 436 296)"/>
+    <path d="M412 320 l-18 40 l10 4 l20 -36 z M440 318 l22 38 l10 -6 l-18 -34 z"/>
+    <circle cx="350" cy="282" r="12"/><path d="M335 293 L367 291 L382 342 L340 346 Z" transform="rotate(-14 356 318)"/>
+    <path d="M334 344 l-20 42 l11 4 l22 -38 z M362 342 l24 40 l11 -6 l-20 -36 z"/>
+    <circle cx="250" cy="300" r="13"/><path d="M234 312 L268 310 L284 364 L240 368 Z" transform="rotate(-14 258 338)"/>
+    <path d="M234 366 l-22 44 l12 4 l24 -40 z M264 364 l26 42 l12 -6 l-22 -38 z"/>
+    <circle cx="140" cy="318" r="14"/><path d="M122 331 L158 329 L175 386 L128 390 Z" transform="rotate(-14 148 358)"/>
+    <path d="M122 388 l-24 46 l13 4 l26 -42 z M154 386 l28 44 l13 -6 l-24 -40 z"/>
+  </g>
+  <!-- spears and halberds thrust forward -->
+  <g stroke="#3a1a14" stroke-width="4" stroke-linecap="round">
+    <line x1="410" y1="300" x2="540" y2="250"/><line x1="330" y1="318" x2="470" y2="268"/>
+    <line x1="230" y1="338" x2="370" y2="290"/><line x1="120" y1="356" x2="260" y2="310"/>
+  </g>
+  <g fill="#d9d3c4">
+    <path d="M540 250 l14 -10 l-4 16 z"/><path d="M470 268 l14 -10 l-4 16 z"/><path d="M370 290 l14 -10 l-4 16 z"/><path d="M260 310 l14 -10 l-4 16 z"/>
+  </g>
+  <!-- red Chu banners streaming -->
+  <g stroke="#3a1a14" stroke-width="3">
+    <line x1="300" y1="330" x2="290" y2="180"/><line x1="190" y1="350" x2="178" y2="196"/><line x1="80" y1="380" x2="70" y2="230"/>
+  </g>
+  <path d="M290 180 q-40 -6 -70 10 q30 8 32 34 q20 -18 38 -14 z" fill="#c23a2a"/>
+  <path d="M178 196 q-40 -6 -70 10 q30 8 32 34 q20 -18 38 -14 z" fill="#d6512f"/>
+  <path d="M70 230 q-36 -6 -64 10 q28 8 30 32 q18 -18 34 -14 z" fill="#c23a2a"/>
+  <!-- flying dust specks -->
+  <g fill="#f1dfb8" opacity=".7">
+    <circle cx="470" cy="330" r="4"/><circle cx="520" cy="350" r="3"/><circle cx="420" cy="370" r="3.5"/><circle cx="300" cy="410" r="4"/><circle cx="200" cy="430" r="3"/>
+  </g>
+</svg>

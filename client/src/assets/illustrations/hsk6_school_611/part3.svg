@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>A tired teacher resting her head on her hand at a desk piled with papers, a worried parent and a student standing nearby, the grey sea and an island of Xiamen through the window</title>
+  <defs>
+    <linearGradient id="p3wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d6672"/><stop offset="1" stop-color="#3e444e"/>
+    </linearGradient>
+    <linearGradient id="p3sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9b4bd"/><stop offset=".55" stop-color="#8e9ba6"/><stop offset=".56" stop-color="#5f7b8c"/><stop offset="1" stop-color="#3f5a6a"/>
+    </linearGradient>
+    <linearGradient id="p3desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6a4a"/><stop offset="1" stop-color="#5a4430"/>
+    </linearGradient>
+    <radialGradient id="p3lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe0a0" stop-opacity=".4"/><stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#p3wall)"/>
+  <!-- window with Xiamen coast -->
+  <rect x="440" y="50" width="300" height="190" fill="url(#p3sea)"/>
+  <path d="M520 155 Q560 120 600 140 Q630 125 660 155 Z" fill="#6f7f72"/>
+  <rect x="588" y="118" width="8" height="22" fill="#6f7f72"/>
+  <path d="M440 210 Q520 195 600 212 T740 205" fill="none" stroke="#c9d3da" stroke-width="2" opacity=".6"/>
+  <path d="M690 240 L702 170" stroke="#4a5446" stroke-width="5"/>
+  <path d="M702 170 q-26 -4 -40 12 M702 170 q24 -8 38 6 M702 170 q-10 -20 -30 -22 M702 170 q12 -20 30 -18" fill="none" stroke="#4a5446" stroke-width="5" stroke-linecap="round"/>
+  <rect x="440" y="50" width="300" height="190" fill="none" stroke="#2c3038" stroke-width="10"/>
+  <line x1="590" y1="50" x2="590" y2="240" stroke="#2c3038" stroke-width="6"/>
+  <!-- floor -->
+  <rect x="0" y="360" width="800" height="90" fill="#2c3038"/>
+  <!-- desk lamp glow -->
+  <circle cx="150" cy="240" r="170" fill="url(#p3lamp)"/>
+  <!-- desk -->
+  <rect x="40" y="280" width="380" height="20" fill="url(#p3desk)"/>
+  <rect x="55" y="300" width="18" height="120" fill="#4a3826"/><rect x="390" y="300" width="18" height="120" fill="#4a3826"/>
+  <line x1="150" y1="0" x2="150" y2="110" stroke="#22262d" stroke-width="3"/>
+  <path d="M130 110 h40 l14 26 h-68 z" fill="#22262d"/>
+  <ellipse cx="150" cy="137" rx="30" ry="4" fill="#ffe0a0" opacity=".8"/>
+  <!-- paper piles -->
+  <g fill="#ece6d6" stroke="#b9b09a" stroke-width="1">
+    <rect x="180" y="190" width="70" height="90"/><rect x="176" y="200" width="70" height="10"/><rect x="183" y="230" width="70" height="10"/><rect x="178" y="255" width="70" height="10"/>
+    <rect x="260" y="160" width="66" height="120"/><rect x="256" y="175" width="66" height="10"/><rect x="263" y="210" width="66" height="10"/><rect x="258" y="245" width="66" height="10"/>
+    <rect x="336" y="225" width="60" height="55"/><rect x="333" y="240" width="60" height="10"/>
+  </g>
+  <!-- tired teacher, head on hand -->
+  <g fill="#1c1f26">
+    <circle cx="120" cy="232" r="22"/>
+    <path d="M80 360 Q78 270 110 258 L140 262 Q160 270 160 300 L150 360 Z"/>
+    <path d="M140 280 L162 278 L150 236 L136 240 Z"/>
+    <rect x="90" y="360" width="14" height="60"/><rect x="125" y="360" width="14" height="60"/>
+  </g>
+  <rect x="70" y="350" width="90" height="10" fill="#3a2d22"/>
+  <!-- parent and student -->
+  <g fill="#14171d">
+    <circle cx="560" cy="270" r="20"/>
+    <path d="M535 292 h50 l10 90 h-70 z"/>
+    <rect x="538" y="380" width="14" height="45"/><rect x="567" y="380" width="14" height="45"/>
+    <circle cx="630" cy="318" r="15" transform="rotate(10 630 318)"/>
+    <path d="M612 336 h36 l6 60 h-48 z"/>
+    <rect x="614" y="394" width="11" height="32"/><rect x="636" y="394" width="11" height="32"/>
+  </g>
+  <rect x="644" y="338" width="20" height="36" rx="5" fill="#7a3a3a"/>
+  <path d="M585 300 Q605 320 616 344" fill="none" stroke="#14171d" stroke-width="10" stroke-linecap="round"/>
+</svg>

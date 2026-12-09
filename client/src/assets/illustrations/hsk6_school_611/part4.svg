@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>A school dormitory at night seen through barred windows, a sick student lying in a narrow bunk bed with a cold towel on his forehead</title>
+  <defs>
+    <linearGradient id="p4night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1224"/><stop offset="1" stop-color="#1e2a44"/>
+    </linearGradient>
+    <linearGradient id="p4room" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d8c86"/><stop offset="1" stop-color="#4f5c58"/>
+    </linearGradient>
+    <linearGradient id="p4blanket" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a7fa8"/><stop offset="1" stop-color="#3c5a80"/>
+    </linearGradient>
+    <radialGradient id="p4glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd98a" stop-opacity=".25"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p4grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="none" stroke="#3a4152" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#p4night)"/>
+  <circle cx="90" cy="60" r="18" fill="#e9eefc" opacity=".8"/>
+  <!-- building facade -->
+  <rect x="0" y="100" width="800" height="350" fill="#2a3040"/>
+  <g fill="#ffe7a8" opacity=".85">
+    <rect x="30" y="130" width="70" height="60"/><rect x="30" y="230" width="70" height="60"/><rect x="30" y="330" width="70" height="60"/>
+    <rect x="700" y="130" width="70" height="60"/><rect x="700" y="330" width="70" height="60"/>
+  </g>
+  <rect x="700" y="230" width="70" height="60" fill="#151a26"/>
+  <g fill="url(#p4grid)">
+    <rect x="30" y="130" width="70" height="60"/><rect x="30" y="230" width="70" height="60"/><rect x="30" y="330" width="70" height="60"/>
+    <rect x="700" y="130" width="70" height="60"/><rect x="700" y="230" width="70" height="60"/><rect x="700" y="330" width="70" height="60"/>
+  </g>
+  <!-- big central window into the dorm room -->
+  <rect x="150" y="120" width="500" height="300" fill="url(#p4room)"/>
+  <circle cx="300" cy="300" r="110" fill="url(#p4glow)"/>
+  <!-- bunk bed -->
+  <g fill="#6d6f78">
+    <rect x="200" y="170" width="10" height="240"/><rect x="590" y="170" width="10" height="240"/>
+  </g>
+  <rect x="210" y="210" width="380" height="16" fill="#7d808a"/>
+  <rect x="210" y="225" width="380" height="8" fill="#e6e1d4"/>
+  <rect x="210" y="340" width="380" height="16" fill="#7d808a"/>
+  <!-- sick student -->
+  <rect x="235" y="300" width="70" height="40" rx="14" fill="#f4f1ea"/>
+  <circle cx="275" cy="305" r="24" fill="#e7b893"/>
+  <path d="M252 300 Q262 276 290 282 Q298 288 297 298 Q280 290 252 300 Z" fill="#1d1d24"/>
+  <rect x="256" y="284" width="34" height="10" rx="4" fill="#ffffff" transform="rotate(-10 273 289)"/>
+  <circle cx="282" cy="314" r="6" fill="#e2574c" opacity=".55"/>
+  <path d="M266 304 q4 3 8 0 M280 302 q4 3 8 0" fill="none" stroke="#3a2a22" stroke-width="2" stroke-linecap="round"/>
+  <path d="M290 310 Q440 286 590 305 V340 H290 Z" fill="url(#p4blanket)"/>
+  <!-- bedside cup and pills -->
+  <rect x="610" y="320" width="30" height="90" fill="#8a6d55"/>
+  <rect x="614" y="300" width="14" height="20" rx="2" fill="#e8f0f4"/>
+  <circle cx="634" cy="316" r="3" fill="#e2574c"/><circle cx="626" cy="316" r="3" fill="#f2a93b"/>
+  <!-- bars across the window -->
+  <g fill="#1c2130">
+    <rect x="150" y="120" width="500" height="10"/><rect x="150" y="410" width="500" height="10"/>
+    <rect x="150" y="120" width="10" height="300"/><rect x="640" y="120" width="10" height="300"/>
+    <rect x="225" y="120" width="8" height="300"/><rect x="300" y="120" width="8" height="300"/>
+    <rect x="375" y="120" width="8" height="300"/><rect x="450" y="120" width="8" height="300"/>
+    <rect x="525" y="120" width="8" height="300"/><rect x="590" y="120" width="8" height="300"/>
+    <rect x="150" y="265" width="500" height="8"/>
+  </g>
+  <!-- darkness around -->
+  <rect x="150" y="120" width="500" height="300" fill="#0c1224" opacity=".15"/>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Inside an old family house being emptied for sale: pale patches mark where furniture and scrolls were taken away, a thin woman in her fifties stands with hands on hips and legs apart like a compass, while the narrator sits on a stool</title>
+  <defs>
+    <linearGradient id="p3wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4034"/><stop offset="1" stop-color="#6e604c"/>
+    </linearGradient>
+    <linearGradient id="p3floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3026"/><stop offset="1" stop-color="#1f1913"/>
+    </linearGradient>
+    <linearGradient id="p3light" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9d2bc"/><stop offset="1" stop-color="#a9a28c"/>
+    </linearGradient>
+    <linearGradient id="p3beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9d2bc" stop-opacity=".28"/><stop offset="1" stop-color="#d9d2bc" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#p3wall)"/>
+  <!-- roof beam -->
+  <rect x="0" y="0" width="800" height="34" fill="#2a231b"/>
+  <g fill="#2a231b"><rect x="40" y="34" width="20" height="300"/><rect x="740" y="34" width="20" height="300"/></g>
+  <!-- lattice window -->
+  <rect x="96" y="70" width="150" height="130" fill="url(#p3light)"/>
+  <g stroke="#3a3026" stroke-width="5" fill="none">
+    <rect x="96" y="70" width="150" height="130"/><line x1="146" y1="70" x2="146" y2="200"/><line x1="196" y1="70" x2="196" y2="200"/>
+    <line x1="96" y1="113" x2="246" y2="113"/><line x1="96" y1="156" x2="246" y2="156"/>
+  </g>
+  <path d="M96 200 L246 200 L470 400 L180 400 Z" fill="url(#p3beam)"/>
+  <!-- pale marks of removed scroll and cabinet -->
+  <rect x="330" y="60" width="70" height="150" fill="#8a7c64" opacity=".55"/>
+  <rect x="430" y="150" width="140" height="184" fill="#80725a" opacity=".5"/>
+  <circle cx="365" cy="56" r="3" fill="#2a231b"/>
+  <!-- floor -->
+  <rect x="0" y="334" width="800" height="116" fill="url(#p3floor)"/>
+  <!-- remaining furniture: table, bundles, chest -->
+  <g fill="#2b2018">
+    <rect x="600" y="236" width="120" height="12"/><rect x="608" y="248" width="10" height="90"/><rect x="702" y="248" width="10" height="90"/>
+    <rect x="610" y="292" width="100" height="8"/>
+  </g>
+  <rect x="626" y="210" width="40" height="26" rx="4" fill="#7a6a50"/>
+  <rect x="672" y="218" width="30" height="18" rx="3" fill="#5e4f3a"/>
+  <g fill="#5a4a36">
+    <rect x="250" y="324" width="90" height="50" rx="4"/><rect x="260" y="296" width="64" height="30" rx="8"/>
+  </g>
+  <path d="M250 340 h90" stroke="#8a7050" stroke-width="3"/>
+  <!-- narrator seated on a stool -->
+  <g fill="#14100c">
+    <rect x="152" y="322" width="56" height="10"/><rect x="156" y="332" width="7" height="44"/><rect x="198" y="332" width="7" height="44"/>
+    <circle cx="180" cy="238" r="15"/>
+    <path d="M166 256 h28 l6 68 h-40 z"/>
+    <path d="M168 318 h52 l-4 12 h-46 z"/>
+    <rect x="208" y="322" width="10" height="52"/><rect x="216" y="368" width="16" height="7" rx="2"/>
+  </g>
+  <!-- thin woman, hands on hips, legs apart like a compass -->
+  <g fill="#14100c">
+    <circle cx="490" cy="178" r="13"/>
+    <ellipse cx="490" cy="164" rx="9" ry="6"/>
+    <path d="M481 194 h18 l5 76 h-28 z"/>
+    <path d="M482 200 l-26 30 l24 22 l3 -8 l-15 -14 l17 -20 z"/>
+    <path d="M498 200 l26 30 l-24 22 l-3 -8 l15 -14 l-17 -20 z"/>
+    <path d="M478 266 l-30 106 h7 l33 -104 z"/>
+    <path d="M502 266 l30 106 h-7 l-33 -104 z"/>
+    <path d="M444 370 h14 v4 h-14 z"/><path d="M522 370 h14 v4 h-14 z"/>
+  </g>
+  <!-- dust motes -->
+  <g fill="#e6dcc0" opacity=".5">
+    <circle cx="200" cy="250" r="1.6"/><circle cx="260" cy="280" r="1.3"/><circle cx="310" cy="230" r="1.5"/><circle cx="350" cy="330" r="1.2"/>
+  </g>
+</svg>

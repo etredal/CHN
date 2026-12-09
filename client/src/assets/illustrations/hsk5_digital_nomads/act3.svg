@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Sunset at a lakeside café on Erhai: people of different backgrounds chat around tables with laptops and coffee under string lights, the lake glowing behind them</title>
+  <defs>
+    <linearGradient id="n3sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a6aa8"/><stop offset=".45" stop-color="#e89a8a"/><stop offset=".8" stop-color="#ffcf8f"/><stop offset="1" stop-color="#ffe0a8"/>
+    </linearGradient>
+    <linearGradient id="n3lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2b38c"/><stop offset="1" stop-color="#6c6a9a"/>
+    </linearGradient>
+    <radialGradient id="n3sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#ffd48c" stop-opacity=".7"/><stop offset="1" stop-color="#ffd48c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="n3deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a6a46"/><stop offset="1" stop-color="#5e3d28"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#n3sky)"/>
+  <circle cx="400" cy="215" r="130" fill="url(#n3sun)"/>
+  <circle cx="400" cy="215" r="28" fill="#fff0c0"/>
+  <path d="M0 210 L110 150 L210 190 L320 140 L420 205 L540 150 L660 190 L800 160 L800 230 L0 230 Z" fill="#6e5c86"/>
+  <rect x="0" y="225" width="800" height="110" fill="url(#n3lake)"/>
+  <g stroke="#fff0c8" stroke-width="3" opacity=".55"><line x1="370" y1="245" x2="430" y2="245"/><line x1="380" y1="262" x2="420" y2="262"/><line x1="388" y1="280" x2="412" y2="280"/></g>
+  <!-- string lights -->
+  <path d="M0 40 Q200 90 400 50 Q600 10 800 60" fill="none" stroke="#3a2a30" stroke-width="2"/>
+  <g fill="#ffe08a">
+    <circle cx="60" cy="58" r="5"/><circle cx="140" cy="72" r="5"/><circle cx="220" cy="74" r="5"/><circle cx="300" cy="66" r="5"/><circle cx="380" cy="54" r="5"/>
+    <circle cx="460" cy="40" r="5"/><circle cx="540" cy="30" r="5"/><circle cx="620" cy="32" r="5"/><circle cx="700" cy="42" r="5"/><circle cx="770" cy="54" r="5"/>
+  </g>
+  <!-- deck -->
+  <rect x="0" y="330" width="800" height="120" fill="url(#n3deck)"/>
+  <rect x="0" y="322" width="800" height="8" fill="#4a3020"/>
+  <g stroke="#4a3020" stroke-width="2" opacity=".6"><line x1="0" y1="370" x2="800" y2="370"/><line x1="0" y1="410" x2="800" y2="410"/></g>
+  <!-- left table: two people chatting -->
+  <ellipse cx="200" cy="340" rx="80" ry="10" fill="#e8d8bc"/><rect x="195" y="345" width="10" height="70" fill="#3a2a22"/>
+  <g fill="#2a2236">
+    <circle cx="110" cy="280" r="14"/><path d="M94 296 q16 -6 32 0 l8 60 h-48 z"/>
+    <circle cx="110" cy="262" r="7"/>
+    <circle cx="290" cy="276" r="14"/><path d="M274 292 q16 -6 32 0 l8 64 h-48 z"/>
+    <path d="M276 276 q-2 -22 14 -22 q16 0 14 22 l6 26 q-10 -10 -10 -26 z"/>
+  </g>
+  <path d="M160 338 L172 312 L212 312 L204 338 Z" fill="#3a4450"/><path d="M166 334 L176 316 L208 316 L201 334 Z" fill="#a8d3ec"/>
+  <g fill="#f4efe4"><rect x="228" y="324" width="14" height="14" rx="3"/><rect x="140" y="326" width="12" height="12" rx="3"/></g>
+  <path d="M232 318 q3 -6 0 -10 M236 318 q3 -6 0 -10" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>
+  <!-- right table: three people -->
+  <ellipse cx="590" cy="350" rx="90" ry="11" fill="#e8d8bc"/><rect x="585" y="355" width="10" height="70" fill="#3a2a22"/>
+  <g fill="#2a2236">
+    <circle cx="490" cy="288" r="14"/><path d="M474 304 q16 -6 32 0 l8 62 h-48 z"/>
+    <path d="M478 284 q0 -20 12 -20 q12 0 12 20 z"/>
+    <circle cx="590" cy="276" r="15"/><path d="M572 293 q18 -6 36 0 l6 50 h-48 z"/>
+    <path d="M576 270 a14 10 0 0 1 28 0 z"/>
+    <circle cx="690" cy="286" r="14"/><path d="M674 302 q16 -6 32 0 l8 64 h-48 z"/>
+  </g>
+  <path d="M626 300 l-30 30 l6 4 l30 -28 z" fill="#2a2236"/>
+  <path d="M532 348 L544 322 L584 322 L576 348 Z" fill="#3a4450"/><path d="M538 344 L548 326 L580 326 L573 344 Z" fill="#a8d3ec"/>
+  <g fill="#f4efe4"><rect x="610" y="334" width="14" height="14" rx="3"/><rect x="640" y="336" width="12" height="12" rx="3"/></g>
+  <!-- potted plant -->
+  <path d="M370 370 h40 l-6 40 h-28 z" fill="#b86a3e"/>
+  <g fill="#5a8a50"><ellipse cx="380" cy="350" rx="10" ry="22" transform="rotate(-20 380 350)"/><ellipse cx="400" cy="348" rx="10" ry="24" transform="rotate(18 400 348)"/><ellipse cx="390" cy="342" rx="8" ry="26"/></g>
+</svg>

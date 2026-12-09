@@ -1,14 +1,16 @@
 import { test, expect } from '@playwright/test';
-// A story in the continuous-text layout, so every occurrence on a page is in view.
 import { hsk6BattleOfJulu as story } from '../src/data/hsk6_battle_of_julu';
 
 // A word that appears more than once in the story, so we can check that every
-// occurrence is marked, not just the one that was clicked.
+// occurrence is marked, not just the one that was clicked. It is early in the
+// first sentence, so it is on the first page.
+const sentences = story.sections.flatMap(s => s.paragraphs).flatMap(p => p.sentences);
 const counts = new Map<string, number>();
-for (const tok of story.sections.flatMap(s => s.paragraphs).flatMap(p => p.sentences).flatMap(s => s.tokens)) {
+for (const tok of sentences.flatMap(s => s.tokens)) {
   if (/\p{Script=Han}{2,}/u.test(tok.text)) counts.set(tok.text, (counts.get(tok.text) ?? 0) + 1);
 }
-const [WORD, TIMES] = [...counts].find(([, n]) => n >= 2)!;
+const WORD = sentences[0].tokens.slice(0, 12).map(t => t.text).find(w => (counts.get(w) ?? 0) >= 2)!;
+const TIMES = counts.get(WORD)!;
 
 test('words saved to the vocab list are marked everywhere in the story', async ({ page }) => {
   // Ensure the app is served at localhost:5174 (e.g. `npx vite preview --port 5174`)

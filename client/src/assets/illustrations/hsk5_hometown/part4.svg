@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>A cold afternoon: the grown-up Runtu, big and weathered, in a thin padded jacket and felt cap, holding a paper bag and a long pipe, stands awkwardly before the narrator while a small shy boy hides behind his legs</title>
+  <defs>
+    <linearGradient id="p4wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3c4048"/><stop offset="1" stop-color="#5a5c60"/>
+    </linearGradient>
+    <linearGradient id="p4door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9cfd6"/><stop offset="1" stop-color="#8f969e"/>
+    </linearGradient>
+    <linearGradient id="p4floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34302c"/><stop offset="1" stop-color="#1b1917"/>
+    </linearGradient>
+    <linearGradient id="p4bag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cdb27a"/><stop offset="1" stop-color="#9a7f4c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#p4wall)"/>
+  <!-- open doorway to the cold courtyard -->
+  <rect x="380" y="40" width="250" height="300" fill="url(#p4door)"/>
+  <path d="M380 260 Q470 236 630 250 L630 340 L380 340 Z" fill="#7c8189"/>
+  <g stroke="#5b6068" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M590 250 v-80 M590 200 l-20 -24 M590 186 l18 -22 M590 222 l22 -14"/>
+  </g>
+  <g fill="#2a2724"><rect x="366" y="30" width="16" height="312"/><rect x="628" y="30" width="16" height="312"/><rect x="366" y="26" width="278" height="16"/></g>
+  <rect x="0" y="340" width="800" height="110" fill="url(#p4floor)"/>
+  <path d="M382 340 L628 340 L700 450 L330 450 Z" fill="#c9cfd6" opacity=".1"/>
+  <!-- narrator -->
+  <g fill="#121418">
+    <circle cx="190" cy="168" r="16"/>
+    <path d="M174 188 h32 l10 112 h-52 z"/>
+    <rect x="172" y="298" width="14" height="66"/><rect x="194" y="298" width="14" height="66"/>
+    <path d="M204 194 l16 56 l-9 3 l-14 -50 z"/>
+  </g>
+  <!-- Shuisheng hiding behind his father's leg -->
+  <g fill="#3a332b">
+    <circle cx="434" cy="296" r="11"/>
+    <path d="M424 308 h22 l4 44 h-28 z"/>
+    <rect x="425" y="350" width="8" height="18"/><rect x="437" y="350" width="8" height="18"/>
+  </g>
+  <circle cx="428" cy="294" r="2" fill="#c9cfd6"/>
+  <!-- adult Runtu: big, felt cap, padded jacket -->
+  <g fill="#1a1714">
+    <path d="M466 128 q24 -22 48 0 v8 h-48 z"/>
+    <circle cx="490" cy="148" r="20"/>
+    <path d="M452 172 q38 -12 76 0 l12 120 h-100 z"/>
+    <rect x="450" y="290" width="26" height="74"/><rect x="494" y="290" width="26" height="74"/>
+    <path d="M446 362 h32 v8 h-32 z"/><path d="M492 362 h32 v8 h-32 z"/>
+    <path d="M456 180 l-22 70 l12 6 l22 -64 z"/>
+    <path d="M524 180 l18 74 l-12 4 l-18 -66 z"/>
+  </g>
+  <path d="M454 200 q36 8 72 0 M450 240 q40 8 80 0" stroke="#3b342d" stroke-width="3" fill="none"/>
+  <!-- paper bag and long pipe -->
+  <path d="M520 250 h28 l4 36 h-36 z" fill="url(#p4bag)"/>
+  <path d="M520 250 l6 -8 h16 l6 8" fill="#b89a62"/>
+  <path d="M436 254 L392 300" stroke="#6b4a2a" stroke-width="4" stroke-linecap="round"/>
+  <rect x="384" y="296" width="12" height="9" rx="2" fill="#8a8f96"/>
+  <!-- cold breath -->
+  <g fill="#e1e6ec" opacity=".3"><circle cx="470" cy="150" r="5"/><circle cx="458" cy="144" r="4"/><circle cx="448" cy="136" r="3"/></g>
+</svg>

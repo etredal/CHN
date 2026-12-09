@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>A big tree full of colourful fruit in a bright meadow, around it students paint at an easel, read beneath the branches, look through a telescope and kick a ball</title>
+  <defs>
+    <linearGradient id="p11sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a6e1f5"/><stop offset="1" stop-color="#e8f8e6"/>
+    </linearGradient>
+    <linearGradient id="p11hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9edb7f"/><stop offset="1" stop-color="#6bbf5a"/>
+    </linearGradient>
+    <radialGradient id="p11crown" cx=".45" cy=".4" r=".6">
+      <stop offset="0" stop-color="#8fd46c"/><stop offset="1" stop-color="#4c9a48"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#p11sky)"/>
+  <g fill="#fff" opacity=".85"><ellipse cx="120" cy="70" rx="50" ry="16"/><ellipse cx="660" cy="50" rx="60" ry="18"/></g>
+  <path d="M0 320 Q200 270 400 300 T800 290 V450 H0 Z" fill="url(#p11hill)"/>
+  <!-- tree of possibilities -->
+  <path d="M385 330 Q392 250 380 200 L420 200 Q408 250 415 330 Z" fill="#8a5a3a"/>
+  <path d="M398 230 Q360 200 330 190 M402 220 Q440 190 470 186" stroke="#8a5a3a" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <circle cx="400" cy="140" r="100" fill="url(#p11crown)"/>
+  <circle cx="320" cy="170" r="55" fill="url(#p11crown)"/><circle cx="480" cy="170" r="55" fill="url(#p11crown)"/>
+  <g>
+    <circle cx="360" cy="100" r="12" fill="#e2574c"/><circle cx="430" cy="80" r="12" fill="#f2a93b"/>
+    <circle cx="300" cy="160" r="12" fill="#3b7dd8"/><circle cx="470" cy="140" r="12" fill="#c58af0"/>
+    <circle cx="400" cy="160" r="12" fill="#ffd34d"/><circle cx="510" cy="190" r="12" fill="#ff8aa0"/>
+    <circle cx="340" cy="200" r="12" fill="#2fb0a0"/><circle cx="440" cy="210" r="12" fill="#e2574c"/>
+  </g>
+  <!-- reader leaning on the trunk -->
+  <g fill="#2e4a6e"><circle cx="440" cy="300" r="11"/><path d="M428 312 h22 l4 26 h-30 z"/><path d="M430 336 h40 v8 h-40 z"/></g>
+  <path d="M440 318 l14 -6 l14 6 v12 l-14 -6 l-14 6 z" fill="#f2a93b"/>
+  <!-- painter with easel (left) -->
+  <path d="M120 400 L150 270 L180 400 M150 270 L150 400" stroke="#8a5a3a" stroke-width="5" fill="none"/>
+  <rect x="112" y="276" width="76" height="62" fill="#fffdf6" stroke="#8a5a3a" stroke-width="3"/>
+  <circle cx="135" cy="300" r="10" fill="#ffd34d"/>
+  <path d="M116 332 l26 -18 l18 12 l22 -16 v24 h-66 z" fill="#6bbf5a"/>
+  <g fill="#7a3a6e"><circle cx="220" cy="310" r="13"/><path d="M206 324 h28 l6 56 h-40 z"/><rect x="207" y="378" width="10" height="34"/><rect x="223" y="378" width="10" height="34"/></g>
+  <path d="M208 334 L186 318" stroke="#7a3a6e" stroke-width="7" stroke-linecap="round"/>
+  <!-- young scientist with telescope (right) -->
+  <path d="M640 330 L560 270" stroke="#3b3b4a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M600 300 L590 360 M600 300 L620 360 M600 300 L600 360" stroke="#3b3b4a" stroke-width="3"/>
+  <g fill="#2a6a5a"><circle cx="654" cy="330" r="13"/><path d="M640 344 h28 l6 56 h-40 z"/><rect x="641" y="398" width="10" height="30"/><rect x="657" y="398" width="10" height="30"/></g>
+  <g fill="#ffe9a8"><circle cx="520" cy="230" r="3"/><circle cx="540" cy="250" r="2"/></g>
+  <!-- flask with bubbles -->
+  <path d="M700 360 h12 v20 l16 30 h-44 l16 -30 z" fill="#9fe3ff" stroke="#3b3b4a" stroke-width="2"/>
+  <g fill="#5cc39a"><circle cx="704" cy="404" r="4"/><circle cx="714" cy="398" r="3"/><circle cx="708" cy="346" r="3"/></g>
+  <!-- footballer (front) -->
+  <g fill="#c05a2a"><circle cx="300" cy="350" r="13"/><path d="M286 364 h28 l4 40 h-36 z"/><path d="M292 402 l-8 30 M308 402 l26 16" stroke="#c05a2a" stroke-width="10" stroke-linecap="round"/></g>
+  <circle cx="345" cy="425" r="13" fill="#fff" stroke="#333" stroke-width="2"/>
+  <path d="M345 418 l6 4 l-2 7 h-8 l-2 -7 z" fill="#333"/>
+  <!-- butterflies -->
+  <g fill="#ff8aa0"><path d="M560 120 q-10 -12 -14 2 q4 10 14 -2 q10 -12 14 2 q-4 10 -14 -2 z"/></g>
+  <g fill="#c58af0"><path d="M240 210 q-8 -10 -12 2 q4 8 12 -2 q8 -10 12 2 q-4 8 -12 -2 z"/></g>
+</svg>

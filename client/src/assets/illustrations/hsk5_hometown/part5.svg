@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>At dusk a boat leaves past dark-blue hills along the river, while a golden full moon rises over the seaside sand where a faint path has been worn across the ground</title>
+  <defs>
+    <linearGradient id="p5sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14204a"/><stop offset=".55" stop-color="#4a4a78"/><stop offset="1" stop-color="#d48a5a"/>
+    </linearGradient>
+    <radialGradient id="p5moon" cx=".45" cy=".4" r=".6">
+      <stop offset="0" stop-color="#fff2b8"/><stop offset=".7" stop-color="#f5cd52"/><stop offset="1" stop-color="#e0a82a"/>
+    </radialGradient>
+    <radialGradient id="p5halo">
+      <stop offset=".35" stop-color="#f5cd52" stop-opacity=".3"/><stop offset="1" stop-color="#f5cd52" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="p5water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c78058"/><stop offset="1" stop-color="#2a2f55"/>
+    </linearGradient>
+    <linearGradient id="p5sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d6c4c"/><stop offset="1" stop-color="#3a3226"/>
+    </linearGradient>
+    <linearGradient id="p5path" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#e8d49a" stop-opacity=".4"/><stop offset="1" stop-color="#e8d49a" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#p5sky)"/>
+  <circle cx="200" cy="96" r="130" fill="url(#p5halo)"/>
+  <circle cx="200" cy="96" r="50" fill="url(#p5moon)"/>
+  <g fill="#fff6cf"><circle cx="420" cy="40" r="1.4"/><circle cx="560" cy="70" r="1.2"/><circle cx="700" cy="30" r="1.5"/><circle cx="80" cy="50" r="1.2"/></g>
+  <!-- dark blue hills -->
+  <path d="M0 210 Q90 150 190 190 Q290 120 400 186 Q500 140 600 180 Q700 130 800 170 L800 240 L0 240 Z" fill="#26305e"/>
+  <path d="M0 226 Q140 190 280 220 Q420 186 560 216 Q680 196 800 210 L800 246 L0 246 Z" fill="#1a2148"/>
+  <!-- river -->
+  <rect x="0" y="244" width="800" height="50" fill="url(#p5water)"/>
+  <g stroke="#f5cd52" stroke-width="2" opacity=".5" stroke-linecap="round">
+    <line x1="180" y1="256" x2="230" y2="256"/><line x1="170" y1="266" x2="240" y2="266"/>
+  </g>
+  <!-- boat leaving -->
+  <path d="M540 262 Q590 270 650 258 L656 252 Q600 278 534 256 Z" fill="#0e1230"/>
+  <path d="M572 260 Q576 242 598 240 Q618 240 622 258 Z" fill="#0e1230"/>
+  <path d="M640 256 L668 238" stroke="#0e1230" stroke-width="2"/>
+  <path d="M530 268 Q480 272 430 266" stroke="#f0c890" stroke-width="1.5" fill="none" opacity=".5"/>
+  <!-- seaside sand -->
+  <path d="M0 288 Q400 276 800 290 L800 450 L0 450 Z" fill="url(#p5sand)"/>
+  <!-- the worn path -->
+  <path d="M330 450 Q360 400 430 370 Q520 330 470 300 Q450 290 470 284 L478 284 Q468 292 486 302 Q548 334 460 376 Q404 404 420 450 Z" fill="url(#p5path)"/>
+  <g fill="#2b251c" opacity=".55">
+    <ellipse cx="380" cy="430" rx="6" ry="3"/><ellipse cx="404" cy="414" rx="6" ry="3"/><ellipse cx="420" cy="396" rx="5" ry="2.5"/>
+    <ellipse cx="446" cy="380" rx="5" ry="2.5"/><ellipse cx="470" cy="362" rx="4" ry="2"/><ellipse cx="490" cy="346" rx="4" ry="2"/>
+  </g>
+  <g fill="#2f5a34" opacity=".8"><ellipse cx="120" cy="380" rx="18" ry="5"/><ellipse cx="680" cy="400" rx="22" ry="6"/><ellipse cx="620" cy="330" rx="14" ry="4"/></g>
+</svg>

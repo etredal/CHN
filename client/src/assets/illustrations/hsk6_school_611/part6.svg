@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>A school drawn as a factory with a smoking chimney, rows of identical students carried along a conveyor belt past towering stacks of exam papers</title>
+  <defs>
+    <linearGradient id="p6sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d8f94"/><stop offset="1" stop-color="#c9b9a0"/>
+    </linearGradient>
+    <linearGradient id="p6brick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d5148"/><stop offset="1" stop-color="#5a3a34"/>
+    </linearGradient>
+    <linearGradient id="p6belt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4d55"/><stop offset="1" stop-color="#2a2c32"/>
+    </linearGradient>
+    <pattern id="p6sheets" width="10" height="7" patternUnits="userSpaceOnUse">
+      <rect width="10" height="7" fill="#f1ecdf"/><line x1="0" y1="6.5" x2="10" y2="6.5" stroke="#b9b09a" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#p6sky)"/>
+  <!-- smoke -->
+  <g fill="#6e7076" opacity=".6"><circle cx="140" cy="40" r="22"/><circle cx="170" cy="22" r="18"/><circle cx="110" cy="20" r="14"/></g>
+  <!-- factory-school -->
+  <rect x="120" y="50" width="40" height="110" fill="#5a3a34"/>
+  <path d="M40 160 V110 L120 80 V110 L200 80 V110 L280 80 V110 L360 80 V110 L440 80 V160 Z" fill="url(#p6brick)"/>
+  <rect x="40" y="160" width="400" height="150" fill="url(#p6brick)"/>
+  <g fill="#e8d18a" opacity=".85">
+    <rect x="70" y="185" width="50" height="36"/><rect x="150" y="185" width="50" height="36"/><rect x="230" y="185" width="50" height="36"/><rect x="310" y="185" width="50" height="36"/>
+  </g>
+  <rect x="380" y="240" width="60" height="70" fill="#2a1e1b"/>
+  <!-- clock on the factory -->
+  <circle cx="400" cy="130" r="18" fill="#f1ecdf" stroke="#2a1e1b" stroke-width="3"/>
+  <path d="M400 130 V117 M400 130 L392 124" stroke="#2a1e1b" stroke-width="3" stroke-linecap="round"/>
+  <!-- gears -->
+  <g fill="none" stroke="#3a3c44" stroke-width="10" stroke-dasharray="7 6">
+    <circle cx="520" cy="110" r="34"/><circle cx="578" cy="70" r="22"/>
+  </g>
+  <g fill="#3a3c44"><circle cx="520" cy="110" r="22"/><circle cx="578" cy="70" r="13"/></g>
+  <g fill="#c9b9a0"><circle cx="520" cy="110" r="8"/><circle cx="578" cy="70" r="5"/></g>
+  <!-- stacks of exam papers (sea of exercises) -->
+  <rect x="620" y="120" width="60" height="250" fill="url(#p6sheets)"/>
+  <rect x="690" y="70" width="70" height="300" fill="url(#p6sheets)"/>
+  <rect x="560" y="210" width="50" height="160" fill="url(#p6sheets)"/>
+  <path d="M690 70 l18 -14 l12 8 l20 -12 l20 14 z" fill="#f1ecdf"/>
+  <!-- conveyor belt -->
+  <rect x="0" y="350" width="800" height="100" fill="#3c3a38"/>
+  <rect x="0" y="335" width="800" height="26" rx="13" fill="url(#p6belt)"/>
+  <g fill="#8a8d96">
+    <circle cx="40" cy="348" r="9"/><circle cx="140" cy="348" r="9"/><circle cx="240" cy="348" r="9"/><circle cx="340" cy="348" r="9"/>
+    <circle cx="440" cy="348" r="9"/><circle cx="540" cy="348" r="9"/><circle cx="640" cy="348" r="9"/><circle cx="740" cy="348" r="9"/>
+  </g>
+  <!-- identical students on the belt -->
+  <g fill="#1d2230">
+    <circle cx="70" cy="272" r="11"/><path d="M58 286 h24 l4 50 h-32 z"/>
+    <circle cx="150" cy="272" r="11"/><path d="M138 286 h24 l4 50 h-32 z"/>
+    <circle cx="230" cy="272" r="11"/><path d="M218 286 h24 l4 50 h-32 z"/>
+    <circle cx="310" cy="272" r="11"/><path d="M298 286 h24 l4 50 h-32 z"/>
+    <circle cx="470" cy="272" r="11"/><path d="M458 286 h24 l4 50 h-32 z"/>
+    <circle cx="550" cy="272" r="11"/><path d="M538 286 h24 l4 50 h-32 z"/>
+  </g>
+  <!-- each carries a paper stack -->
+  <g fill="#f1ecdf"><rect x="80" y="294" width="16" height="20"/><rect x="160" y="294" width="16" height="20"/><rect x="240" y="294" width="16" height="20"/><rect x="320" y="294" width="16" height="20"/><rect x="480" y="294" width="16" height="20"/><rect x="560" y="294" width="16" height="20"/></g>
+  <!-- direction arrows on floor -->
+  <g fill="#e7c25c" opacity=".7"><path d="M100 400 l20 10 l-20 10 z"/><path d="M300 400 l20 10 l-20 10 z"/><path d="M500 400 l20 10 l-20 10 z"/><path d="M700 400 l20 10 l-20 10 z"/></g>
+</svg>
