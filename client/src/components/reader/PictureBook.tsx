@@ -5,8 +5,8 @@ import { useAudioPlayer } from '../../context/AudioPlayerContext';
 import { useSettings, usePinyinVisible } from '../../context/SettingsContext';
 import { useWordDetails } from '../../dictionary/useWordDetails';
 import { isPunctuation } from '../../utils/punctuation';
-import { pictureBookPages } from '../../utils/storyPages';
-import type { StoryPage } from '../../utils/storyPages';
+import { pictureBookPages, tokenKey } from '../../utils/storyPages';
+import type { PagePiece, StoryPage } from '../../utils/storyPages';
 import { WordToken } from './WordToken';
 import { WordLine } from './WordLine';
 
@@ -14,6 +14,24 @@ import { WordLine } from './WordLine';
 const DOUBLE_PRESS_MS = 350;
 
 type Gloss = 'none' | 'word' | 'sentence';
+
+/** Lines of story text on a page. */
+const LINES_PER_PAGE = 3;
+/** Story text size in px (text-2xl); one Chinese character is this wide. */
+const TEXT_PX = 24;
+/** The text column's widest (max-w-2xl). */
+const MAX_TEXT_WIDTH = 672;
+
+/** How long to wait for a page turn's seek before following the audio again. */
+const SEEK_WAIT_MS = 3000;
+
+/** Characters that fill LINES_PER_PAGE lines of a column `width` px wide. */
+function pageCapacity(width: number, withPinyin: boolean): number {
+  // Pinyin over the characters can make some of them wider than 1em.
+  const perLine = Math.max(6, Math.floor((width / TEXT_PX) * (withPinyin ? 0.85 : 1)));
+  // One spare, for punctuation that may not start a line and pushes a character down.
+  return perLine * LINES_PER_PAGE - 1;
+}
 
 interface PictureBookProps {
   story: LongStory;
@@ -25,7 +43,7 @@ interface PictureBookProps {
 }
 
 /**
- * The picture-book reader: one picture and about three lines per page. The
+ * The picture-book reader: one picture and three lines per page. The
  * audio plays on from page to page; the bar at the bottom scrubs within the
  * page and turns pages.
  *
@@ -41,14 +59,36 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   const { settings, setPlaybackSpeed } = useSettings();
   const showPinyin = usePinyinVisible();
 
-  const pages = useMemo(() => pictureBookPages(story), [story]);
-  const pageOf = useMemo(() => {
-    const map = new Map<string, number>();
-    pages.forEach((p, i) => p.sentences.forEach(s => map.set(s.id, i)));
-    return map;
-  }, [pages]);
+  // Fill exactly three lines at the width the text actually has.
+  const columnRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(() => Math.min(MAX_TEXT_WIDTH, window.innerWidth - 32));
+  useEffect(() => {
+    const el = columnRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth > 0) setWidth(el.clientWidth);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const capacity = pageCapacity(width, showPinyin);
 
-  const [pageIndex, setPageIndex] = useState(() => pageOf.get(activeSentenceId ?? '') ?? 0);
+  const pages = useMemo(() => pictureBookPages(story, capacity), [story, capacity]);
+  /** Every word -> the page it is on; every sentence -> the page it starts on. */
+  const { pageOfToken, pageOfSentence } = useMemo(() => {
+    const byToken = new Map<string, number>();
+    const bySentence = new Map<string, number>();
+    pages.forEach((p, i) => p.pieces.forEach(({ sentence, from, to }) => {
+      if (!bySentence.has(sentence.id)) bySentence.set(sentence.id, i);
+      for (let t = from; t < to; t++) byToken.set(tokenKey(sentence.id, t), i);
+    }));
+    return { pageOfToken: byToken, pageOfSentence: bySentence };
+  }, [pages]);
+  const pageOfAudio = (): number | undefined =>
+    activeWord ? pageOfToken.get(tokenKey(activeWord.sentenceId, activeWord.tokenIndex))
+      : activeSentenceId ? pageOfSentence.get(activeSentenceId) : undefined;
+
+  const [pageIndex, setPageIndex] = useState(() => pageOfAudio() ?? 0);
   const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
   const page = pages[Math.min(pageIndex, pages.length - 1)];
   const pageIndexRef = useRef(pageIndex);
@@ -56,30 +96,65 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
     pageIndexRef.current = pageIndex;
   });
 
-  // Follow the audio: when it reaches a sentence on another page, turn to it.
+  // Pages re-flow when the width changes: stay on the words that were shown.
+  const firstWordRef = useRef<string | null>(null);
   useEffect(() => {
-    const target = activeSentenceId ? pageOf.get(activeSentenceId) : undefined;
+    const key = firstWordRef.current;
+    const target = key ? pageOfToken.get(key) : undefined;
+    if (target !== undefined) setPageIndex(target);
+  }, [pageOfToken]);
+  useEffect(() => {
+    const first = page.pieces[0];
+    firstWordRef.current = tokenKey(first.sentence.id, first.from);
+  }, [page]);
+
+  // Follow the audio: when the word being read is on another page, turn to it.
+  // After the reader turns a page, wait for the audio to arrive there: seeks
+  // can land late or out of order (two quick page turns), and the old
+  // position must not pull the page back.
+  const turnedTo = useRef<{ page: number; at: number } | null>(null);
+  useEffect(() => {
+    const target = pageOfAudio();
     if (target === undefined) return;
+    const turned = turnedTo.current;
+    if (turned) {
+      // Only the word actually being read counts as arriving: the current
+      // sentence is moved ahead of the seek, so it would end the wait early.
+      const arrived = !!activeWord && target === turned.page;
+      // Should the seek never land, playing on for a while ends the wait.
+      const gaveUp = isPlaying && Date.now() - turned.at > SEEK_WAIT_MS;
+      if (!arrived && !gaveUp) return;
+      turnedTo.current = null;
+    }
     const prev = pageIndexRef.current;
     if (target === prev) return;
     setTurn(target > prev ? 'next' : 'prev');
     setPageIndex(target);
-  }, [activeSentenceId, pageOf]);
+    // Only the audio's position matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeWord, activeSentenceId, isPlaying, pageOfToken, pageOfSentence]);
 
   /** Turn to a page and move the audio to its start (still playing if it was). */
   const goToPage = (next: number) => {
     if (next < 0 || next >= pages.length || next === pageIndex) return;
     setTurn(next > pageIndex ? 'next' : 'prev');
     setPageIndex(next);
-    if (hasAudioSource) seekTo(pages[next].start);
+    if (hasAudioSource) {
+      turnedTo.current = { page: next, at: Date.now() };
+      seekTo(pages[next].start);
+    }
   };
 
   // ---- Which word and sentence ↑ explains ----
-  const activeHere = activeWord && page.sentences.some(s => s.id === activeWord.sentenceId) ? activeWord : null;
-  const focusSentence = page.sentences.find(s => s.id === (activeHere?.sentenceId ?? activeSentenceId)) ?? page.sentences[0];
-  const focusTokenIndex = activeHere?.sentenceId === focusSentence.id
-    ? activeHere.tokenIndex
-    : focusSentence.tokens.findIndex(t => !isPunctuation(t.text));
+  const activeHere = activeWord && pageOfToken.get(tokenKey(activeWord.sentenceId, activeWord.tokenIndex)) === pages.indexOf(page)
+    ? activeWord : null;
+  const firstWord = (piece: PagePiece) => {
+    for (let t = piece.from; t < piece.to; t++) if (!isPunctuation(piece.sentence.tokens[t].text)) return t;
+    return piece.from;
+  };
+  const focusPiece = page.pieces.find(p => p.sentence.id === activeHere?.sentenceId) ?? page.pieces[0];
+  const focusSentence = focusPiece.sentence;
+  const focusTokenIndex = activeHere ? activeHere.tokenIndex : firstWord(focusPiece);
 
   const [gloss, setGloss] = useState<Gloss>('none');
   const glossRef = useRef<Gloss>('none');
@@ -150,6 +225,8 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   return (
     <>
       <div hidden={hidden} data-testid="picture-book">
+        {/* Measures the text column's width (pages hold three lines of it). */}
+        <div ref={columnRef} aria-hidden className="max-w-2xl mx-auto h-0" />
         <article
           key={pageNumber}
           className={`max-w-2xl mx-auto font-chinese-sans${turn ? ` page-turn-${turn}` : ''}`}
@@ -183,23 +260,23 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
             </p>
           )}
 
-          {/* About three lines, so the page doesn't jump as sentences change. */}
-          <p className={`story-text text-2xl text-slate-800 dark:text-slate-100 min-h-[7.5em] ${gloss === 'sentence' || showPinyin ? 'leading-[2.6]' : 'leading-[2.4]'}`}>
-            {page.sentences.map(sentence => (
+          {/* Three lines, so the page doesn't jump as the text changes. */}
+          <p data-testid="page-text" className={`story-text text-2xl text-slate-800 dark:text-slate-100 ${gloss === 'sentence' || showPinyin ? 'leading-[2.6] min-h-[7.8em]' : 'leading-[2.4] min-h-[7.2em]'}`}>
+            {page.pieces.map(piece => (
               <PageSentence
-                key={sentence.id}
-                sentence={sentence}
-                glossAll={gloss === 'sentence' && sentence === focusSentence}
-                glossTokenIndex={gloss === 'word' && sentence === focusSentence ? focusTokenIndex : -1}
+                key={piece.sentence.id}
+                piece={piece}
+                glossAll={gloss === 'sentence' && piece === focusPiece}
+                glossTokenIndex={gloss === 'word' && piece === focusPiece ? focusTokenIndex : -1}
                 onWordClick={onWordClick}
-                onLongPress={idx => playFrom(sentence, idx)}
+                onLongPress={idx => playFrom(piece.sentence, idx)}
               />
             ))}
           </p>
 
           {settings.showEnglish && gloss !== 'sentence' && (
             <p lang="en" className="mt-3 text-base leading-relaxed text-slate-500 dark:text-slate-400 font-sans">
-              {page.sentences.map(s => s.en).join(' ')}
+              {page.pieces.map(p => p.sentence.en).join(' ')}
             </p>
           )}
 
@@ -220,12 +297,15 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
         onToggle={() => {
           // Paused on another page's audio (e.g. the story ended): start this page.
           if (!isPlaying && hasAudioSource && (currentTime < page.start || currentTime >= page.end)) {
-            playFrom(page.sentences[0], 0);
+            playFrom(page.pieces[0].sentence, firstWord(page.pieces[0]));
           } else {
             togglePlay();
           }
         }}
-        onSeek={seekTo}
+        onSeek={time => {
+          turnedTo.current = null;
+          seekTo(time);
+        }}
         onGo={goToPage}
       />
     </>
@@ -233,7 +313,8 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
 };
 
 interface PageSentenceProps {
-  sentence: Sentence;
+  /** The part of a sentence that is on this page. */
+  piece: PagePiece;
   /** Show pinyin and English over every word. */
   glossAll: boolean;
   /** Show pinyin and English over this one word (-1: none). */
@@ -242,14 +323,16 @@ interface PageSentenceProps {
   onLongPress: (tokenIndex: number) => void;
 }
 
-const PageSentence: React.FC<PageSentenceProps> = ({ sentence, glossAll, glossTokenIndex, onWordClick, onLongPress }) => {
+const PageSentence: React.FC<PageSentenceProps> = ({ piece, glossAll, glossTokenIndex, onWordClick, onLongPress }) => {
   const { activeSentenceId, activeWord, isPlaying, currentTime } = useAudioPlayer();
-  const isActive = activeSentenceId === sentence.id && (isPlaying || currentTime > 0);
+  const isActive = activeSentenceId === piece.sentence.id && (isPlaying || currentTime > 0);
+  const { sentence, from, to } = piece;
   const spoken = activeWord?.sentenceId === sentence.id ? activeWord.tokenIndex : -1;
 
   return (
     <span id={`sentence-${sentence.id}`} className={`story-sentence${isActive ? ' is-active' : ''}`}>
-      {sentence.tokens.map((token, idx) => {
+      {sentence.tokens.slice(from, to).map((token, i) => {
+        const idx = from + i;
         const word = (
           <WordToken
             token={token}

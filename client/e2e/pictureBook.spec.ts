@@ -13,36 +13,58 @@ test.describe('Picture-book reader', () => {
     await expect(page.getByTestId('story-page')).toBeVisible();
   });
 
-  test('each page is a picture and a few lines of text, with its own bar', async ({ page }) => {
+  test('each page is a picture and three lines of text, with its own bar', async ({ page }) => {
     const pageEl = page.getByTestId('story-page');
-    await expect(pageEl.locator('img')).toBeVisible();
-    await expect(pageEl.locator('.story-sentence').first()).toHaveText(sentences[0].cn);
-    const chars = (await pageEl.locator('.story-sentence').allInnerTexts()).join('').length;
-    expect(chars).toBeLessThanOrEqual(80);
-
     const bar = page.getByTestId('page-bar');
+    await expect(pageEl.locator('img')).toBeVisible();
     await expect(bar).toContainText(/1 \/ \d+/);
     // The story's usual audio bar is replaced, not doubled.
     await expect(page.locator('button[title="Next Sentence"]')).toHaveCount(0);
 
-    // → and the arrow button turn pages; ← goes back.
-    await page.keyboard.press('ArrowRight');
-    await expect(bar).toContainText(/2 \/ \d+/);
-    await expect(pageEl.locator('.story-sentence').first()).toHaveText(sentences[1].cn);
-    await bar.getByRole('button', { name: '下一页' }).click();
-    await expect(bar).toContainText(/3 \/ \d+/);
+    // Every page is three lines, except perhaps the last of each act; and
+    // reading all the pages gives the whole story, in order.
+    const count = Number((await bar.innerText()).match(/\/ (\d+)/)![1]);
+    const lines: number[] = [];
+    let text = '';
+    for (let i = 0; i < count; i++) {
+      await expect(bar).toContainText(`${i + 1} / ${count}`);
+      const t = page.getByTestId('page-text');
+      text += (await t.innerText()).replace(/\s/g, '');
+      lines.push(await t.evaluate(el => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return new Set([...r.getClientRects()].map(rect => Math.round(rect.top))).size;
+      }));
+      if (i < count - 1) await page.keyboard.press('ArrowRight');
+    }
+    expect(text).toBe(sentences.map(s => s.cn).join('').replace(/\s/g, ''));
+    expect(Math.max(...lines)).toBe(3);
+    expect(lines.filter(n => n === 3).length).toBeGreaterThanOrEqual(count - story.sections.length);
+
+    // ← and the arrow buttons turn pages back.
     await page.keyboard.press('ArrowLeft');
-    await expect(bar).toContainText(/2 \/ \d+/);
+    await expect(bar).toContainText(`${count - 1} / ${count}`);
+    await bar.getByRole('button', { name: '上一页' }).click();
+    await expect(bar).toContainText(`${count - 2} / ${count}`);
   });
 
-  test('playing reads word by word and carries on to the next page', async ({ page }) => {
-    const bar = page.getByTestId('page-bar');
-    await bar.locator('button[title="Play"]').click();
-    await expect(page.locator('.word-token.is-spoken')).toHaveCount(1);
-    // Page 1's audio ends at the first sentence's end; then page 2 shows.
-    await expect(bar).toContainText(/2 \/ \d+/, { timeout: (sentences[0].endTime + 4) * 1000 });
-    await expect(bar.locator('button[title="Pause"]')).toBeVisible();
-    await bar.locator('button[title="Pause"]').click();
+  test.describe('on a phone', () => {
+    // A narrow page, so page 1 ends early in the recording.
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test('playing reads word by word and carries on to the next page', async ({ page }) => {
+      const bar = page.getByTestId('page-bar');
+      // Start near the end of page 1, then play on past it.
+      const scrub = bar.locator('input[type=range]');
+      const [min, max] = [Number(await scrub.getAttribute('min')), Number(await scrub.getAttribute('max'))];
+      // A value on the slider's 0.05 s steps.
+      await scrub.fill((min + Math.floor((max - 1.5 - min) / 0.05) * 0.05).toFixed(2));
+      await bar.locator('button[title="Play"]').click();
+      await expect(page.locator('.word-token.is-spoken')).toHaveCount(1);
+      await expect(bar).toContainText(/2 \/ \d+/, { timeout: 6000 });
+      await expect(bar.locator('button[title="Pause"]')).toBeVisible();
+      await bar.locator('button[title="Pause"]').click();
+    });
   });
 
   test('↑ held explains the word; ↑ twice explains the whole sentence', async ({ page }) => {

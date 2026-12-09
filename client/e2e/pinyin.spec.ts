@@ -26,8 +26,11 @@ test.describe('Global pinyin toggle', () => {
     const rt = await ruby.locator('rt').boundingBox();
     expect(rt!.y).toBeGreaterThan(base.y + base.height / 2);
 
-    // In-context readings: 登上了 is "le", not the isolated "liǎo" (page 2).
-    await page.locator('[data-testid=page-bar] [aria-label="下一页"]').click();
+    // In-context readings: 登上了 is "le", not the isolated "liǎo".
+    // (The night train story is in pages: turn to the one with 了 on it.)
+    for (let i = 0; i < 5 && !(await page.locator('.word-token[title^="了 ("]').count()); i++) {
+      await page.locator('[data-testid=page-bar] [aria-label="下一页"]').click();
+    }
     // (Text content includes the pinyin, so find the word by its title.)
     const le = page.locator('.word-token[title^="了 ("]').first();
     await expect(le.locator('rt')).toHaveText('le');
