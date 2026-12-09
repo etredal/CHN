@@ -23,8 +23,12 @@ type Gloss = 'none' | 'word' | 'sentence';
 
 /** Lines of story text on a page. */
 const LINES_PER_PAGE = 3;
-/** Story text size in px (text-2xl); one Chinese character is this wide. */
-const TEXT_PX = 24;
+/**
+ * Story text size in px (text-[32px]); one Chinese character is this wide.
+ * Big enough that a word's pinyin and English fit over it without pushing
+ * the words apart.
+ */
+const TEXT_PX = 32;
 /** The text column's widest (max-w-2xl). */
 const MAX_TEXT_WIDTH = 672;
 
@@ -374,7 +378,13 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
           )}
 
           {/* Three lines, so the page doesn't jump as the text changes. */}
-          <p data-testid="page-text" className={`story-text text-2xl text-slate-800 dark:text-slate-100 ${gloss === 'sentence' || showPinyin ? 'leading-[2.6] min-h-[7.8em]' : 'leading-[2.4] min-h-[7.2em]'}`}>
+          <p data-testid="page-text" className={`story-text text-[32px] text-slate-800 dark:text-slate-100 ${
+            gloss === 'sentence'
+              // Room over every line (and the first) for the words' glosses.
+              // (Pinyin under the words gives way to the glosses' own.)
+              ? 'leading-[3] min-h-[9em] pt-[0.9em]'
+              : showPinyin ? 'leading-[2.4] min-h-[7.2em]' : 'leading-[2.1] min-h-[6.3em]'
+          }`}>
             {page.pieces.map(piece => (
               <PageSentence
                 key={piece.sentence.id}
@@ -511,13 +521,19 @@ const PageSentence: React.FC<PageSentenceProps> = ({ piece, glossAll, glossToken
             onClick={tok => onWordClick(tok, sentence)}
             onLongPress={() => onLongPress(idx)}
             highlight={isActive && idx === spoken}
+            // The glosses over the words carry the pinyin.
+            noPinyin={glossAll}
           />
         );
         const isWord = !isPunctuation(token.text);
         if (glossAll && isWord) {
           return (
-            <span key={idx} className="inline-flex flex-col items-center align-bottom mx-0.5">
-              <WordGloss token={token} compact />
+            // The gloss sits over the word, no wider than it, so showing it
+            // doesn't move the words.
+            <span key={idx} className="relative inline-block">
+              <span className="absolute bottom-full inset-x-0 px-px pointer-events-none">
+                <WordGloss token={token} compact />
+              </span>
               {word}
             </span>
           );
@@ -545,9 +561,9 @@ const WordGloss: React.FC<{ token: IWordToken; compact?: boolean }> = ({ token, 
   if (compact) {
     // Long meanings wrap onto a second line rather than pushing the words apart.
     return (
-      <span data-testid="word-gloss" className="flex flex-col items-center font-sans select-none">
-        <span className="max-w-[5.5rem] text-center text-[10px] leading-[1.15] text-slate-500 dark:text-slate-400 line-clamp-2">{english}</span>
-        <span className="text-xs leading-tight font-medium whitespace-nowrap text-amber-600 dark:text-amber-400">{token.pinyin}</span>
+      <span data-testid="word-gloss" lang="en" className="flex flex-col items-center font-sans select-none">
+        <span className="w-full text-center text-[9px] leading-[1.1] text-slate-500 dark:text-slate-400 line-clamp-2 break-words hyphens-auto">{english}</span>
+        <span className="text-[11px] leading-tight font-medium whitespace-nowrap text-amber-600 dark:text-amber-400">{token.pinyin}</span>
       </span>
     );
   }

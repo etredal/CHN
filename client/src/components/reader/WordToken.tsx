@@ -11,14 +11,16 @@ interface WordTokenProps {
   /** Press and hold (mouse or touch). Holding doesn't also count as a click. */
   onLongPress?: (token: IWordToken) => void;
   highlight?: boolean;
+  /** Leave out the pinyin, even if it's turned on (something else shows it). */
+  noPinyin?: boolean;
 }
 
 const LONG_PRESS_MS = 450;
 /** A finger that moves this far is scrolling, not holding. */
 const MOVE_TOLERANCE_PX = 10;
 
-export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPress, highlight }) => {
-  const showPinyin = usePinyinVisible();
+export const WordToken: React.FC<WordTokenProps> = ({ token, onClick, onLongPress, highlight, noPinyin }) => {
+  const showPinyin = usePinyinVisible() && !noPinyin;
   const savedWords = useSavedWords();
   const { settings } = useSettings();
   const pressTimer = useRef(0);

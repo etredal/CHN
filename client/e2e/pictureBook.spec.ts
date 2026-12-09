@@ -180,10 +180,17 @@ test.describe('Picture-book reader', () => {
     await page.keyboard.up('ArrowUp');
     await expect(gloss).toHaveCount(0);
 
+    // Where each word sits along its line.
+    const xs = () => page.locator('[data-testid="page-text"] .word-token').evaluateAll(els =>
+      els.map(el => Math.round(el.getBoundingClientRect().left)));
+    const before = await xs();
+
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowUp');
     await expect(page.getByTestId('sentence-gloss')).toHaveText(sentences[0].en);
     expect(await gloss.count()).toBeGreaterThan(5);
+    // The glosses fit over their words: nothing moves sideways to make room.
+    expect(await xs()).toEqual(before);
     // It stays after letting go; Esc hides it.
     await page.waitForTimeout(500);
     await expect(page.getByTestId('sentence-gloss')).toBeVisible();
