@@ -55,9 +55,9 @@ interface PictureBookProps {
 /**
  * The picture-book reader: one picture and three lines per page.
  *
- * The only bar is a slider through this page's audio. ← / → (or a tap on the right / left half of the
- * picture) step to the next / previous word and say it; twice turns the page,
- * as does a swipe. Space reads on from the highlighted word and pauses. Hold ↑ to see the pinyin and English of the word being read;
+ * The bar below holds a slider through this page's audio between page
+ * arrows; a swipe also turns the page. ← / → (or a tap on the right / left
+ * half of the picture) step to the next / previous word and say it. Space reads on from the highlighted word and pauses. Hold ↑ to see the pinyin and English of the word being read;
  * press ↑ twice to see them for the whole sentence (↑ again or Esc hides them).
  */
 export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDisabled, onWordClick }) => {
@@ -203,22 +203,13 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
       .catch(err => console.warn('Word could not be played', err));
   };
 
-  /** The last ← / → (or picture tap), and the page it was on. */
-  const lastArrow = useRef<{ dir: 1 | -1; at: number; page: number } | null>(null);
-  /** ← / →: step a word; a quick second press turns the page instead. */
-  const arrow = (dir: 1 | -1, repeat = false) => {
-    const last = lastArrow.current;
-    if (!repeat && last?.dir === dir && Date.now() - last.at < DOUBLE_PRESS_MS) {
-      // Turn the page from where the first press was, even if its word step
-      // already moved onto another page.
-      lastArrow.current = null;
-      stopAudioClip();
-      goToPage(last.page + dir);
-    } else {
-      // Held keys repeat word by word but never count as a double press.
-      lastArrow.current = repeat ? null : { dir, at: Date.now(), page: pageIndexRef.current };
-      stepWord(dir);
-    }
+  /** ← / → (or a picture tap): step a word. */
+  const arrow = (dir: 1 | -1) => stepWord(dir);
+
+  /** The bar's page buttons. */
+  const turnPage = (dir: 1 | -1) => {
+    stopAudioClip();
+    goToPage(pages.indexOf(page) + dir);
   };
 
   // Swipe the page sideways to turn it (touch screens).
@@ -262,7 +253,7 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
   const pressedAt = useRef(0);
   const sentenceAt = useRef(0);
 
-  // Keyboard: ← / → words (twice: pages), ↑ glosses.
+  // Keyboard: ← / → words, ↑ glosses.
   const arrowRef = useRef(arrow);
   useLayoutEffect(() => {
     arrowRef.current = arrow;
@@ -276,7 +267,7 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
-        arrowRef.current(e.key === 'ArrowRight' ? 1 : -1, e.repeat);
+        arrowRef.current(e.key === 'ArrowRight' ? 1 : -1);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         if (e.repeat) return;
@@ -342,7 +333,7 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
                 alt=""
                 className="w-full aspect-[16/9] sm:aspect-[2/1] object-cover rounded-2xl shadow-sm bg-slate-200 dark:bg-slate-800"
               />
-              {/* Tap the left / right half of the picture: previous / next word (twice: page). */}
+              {/* Tap the left / right half of the picture: previous / next word. */}
               {([-1, 1] as const).map(dir => (
                 <button
                   key={dir}
@@ -403,7 +394,7 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
           )}
 
           <p data-testid="key-help" className="hidden sm:block mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
-            ← → hear the previous / next word · twice to turn the page · Space reads on / pauses · Hold ↑ for a word's pinyin and English · ↑ twice for the whole sentence
+            ← → hear the previous / next word · Space reads on / pauses · Hold ↑ for a word's pinyin and English · ↑ twice for the whole sentence
           </p>
         </article>
       </div>
@@ -411,6 +402,9 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
       {!hidden && hasAudioSource && (
         <PageSlider
           page={page}
+          pageNumber={pages.indexOf(page)}
+          pageCount={pages.length}
+          onTurn={turnPage}
           currentTime={currentTime}
           onSeek={time => {
             turnedTo.current = null;
@@ -424,20 +418,34 @@ export const PictureBook: React.FC<PictureBookProps> = ({ story, hidden, keysDis
 
 interface PageSliderProps {
   page: StoryPage;
+  pageNumber: number;
+  pageCount: number;
+  onTurn: (dir: 1 | -1) => void;
   currentTime: number;
   onSeek: (time: number) => void;
 }
 
-/** Bottom bar: a slider through this page's stretch of the recording. */
-const PageSlider: React.FC<PageSliderProps> = ({ page, currentTime, onSeek }) => {
+/** Bottom bar: page arrows around a slider through this page's stretch of the recording. */
+const PageSlider: React.FC<PageSliderProps> = ({ page, pageNumber, pageCount, onTurn, currentTime, onSeek }) => {
   const span = Math.max(0.01, page.end - page.start);
   const within = Math.min(Math.max(currentTime - page.start, 0), span);
   const pct = (within / span) * 100;
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const turn = 'shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition-colors';
 
   return (
     <div data-testid="page-bar" className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
-      <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3 text-[11px] tabular-nums text-slate-400">
+      <div className="max-w-3xl mx-auto px-2 sm:px-4 py-2 flex items-center gap-2 sm:gap-3 text-[11px] tabular-nums text-slate-400">
+        <button
+          onClick={() => onTurn(-1)}
+          onMouseDown={e => e.preventDefault()}
+          disabled={pageNumber === 0}
+          aria-label="上一页"
+          title="Previous page"
+          className={turn}
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
         <span className="w-8 text-right">{fmt(within)}</span>
         <div className="relative flex-1 h-6 flex items-center">
           <div className="absolute inset-x-0 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700" />
@@ -461,6 +469,16 @@ const PageSlider: React.FC<PageSliderProps> = ({ page, currentTime, onSeek }) =>
           />
         </div>
         <span className="w-8">{fmt(span)}</span>
+        <button
+          onClick={() => onTurn(1)}
+          onMouseDown={e => e.preventDefault()}
+          disabled={pageNumber === pageCount - 1}
+          aria-label="下一页"
+          title="Next page"
+          className={turn}
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
       </div>
     </div>
   );

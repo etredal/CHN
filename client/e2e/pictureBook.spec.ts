@@ -6,11 +6,9 @@ test.use({ launchOptions: { args: ['--autoplay-policy=no-user-gesture-required']
 
 const sentences = story.sections.flatMap(s => s.paragraphs).flatMap(p => p.sentences);
 
-/** Two quick presses: ← / → twice turns the page. */
-async function pressTwice(page: Page, key: 'ArrowLeft' | 'ArrowRight') {
-  await page.keyboard.press(key);
-  await page.keyboard.press(key);
-}
+/** The page arrows beside the slider. */
+const turn = (page: Page, dir: 'next' | 'prev') =>
+  page.getByRole('button', { name: dir === 'next' ? '下一页' : '上一页' }).click();
 
 test.describe('Picture-book reader', () => {
   test.beforeEach(async ({ page }) => {
@@ -44,17 +42,16 @@ test.describe('Picture-book reader', () => {
         r.selectNodeContents(el);
         return new Set([...r.getClientRects()].map(rect => Math.round(rect.top))).size;
       }));
-      if (i < total - 1) await pressTwice(page, 'ArrowRight');
+      if (i < total - 1) await turn(page, 'next');
     }
     expect(text).toBe(sentences.map(s => s.cn).join('').replace(/\s/g, ''));
     expect(Math.max(...lines)).toBe(3);
     expect(lines.filter(n => n === 3).length).toBeGreaterThanOrEqual(total - story.sections.length);
 
-    // ← twice, and a double tap on the picture's left half, turn pages back.
-    await pressTwice(page, 'ArrowLeft');
+    // On the last page, there's no next; back goes back.
+    await expect(page.getByRole('button', { name: '下一页' })).toBeDisabled();
+    await turn(page, 'prev');
     await expect(count).toHaveText(`${total - 1} / ${total}`);
-    await page.getByTestId('tap-prev').dblclick();
-    await expect(count).toHaveText(`${total - 2} / ${total}`);
   });
 
   test('← / → move the highlight word by word and say each word', async ({ page }) => {
@@ -101,9 +98,15 @@ test.describe('Picture-book reader', () => {
     expect((await clips())[3].at).toBeCloseTo(story.wordAudio!.clips[words[1].text][0], 1);
     await expect(count).toHaveText(/^1 \//);
 
+    // A quick second press is just another step, not a page turn.
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(spoken).toHaveText(words[3].text);
+    await expect(count).toHaveText(/^1 \//);
+
     // Turning the page highlights its first word; one step back from there
     // lands on page 1's last word.
-    await pressTwice(page, 'ArrowRight');
+    await turn(page, 'next');
     await expect(count).toHaveText(/^2 \//);
     await expect(spoken).toHaveCount(1);
     await page.waitForTimeout(400);
@@ -140,7 +143,7 @@ test.describe('Picture-book reader', () => {
     // A narrow page, so page 1 ends early in the recording.
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-    test('tapping the picture steps words; double tap turns the page', async ({ page }) => {
+    test('tapping the picture steps words, even quickly; the arrows turn the page', async ({ page }) => {
       const spoken = page.locator('.word-token.is-spoken');
       await page.getByTestId('tap-next').tap();
       await expect(spoken).toHaveText(sentences[0].tokens[0].text);
@@ -149,6 +152,9 @@ test.describe('Picture-book reader', () => {
       await expect(spoken).toHaveText(sentences[0].tokens[1].text);
       await page.waitForTimeout(400);
       await page.getByTestId('tap-next').dblclick();
+      await expect(spoken).toHaveText(sentences[0].tokens[3].text);
+      await expect(page.getByTestId('page-count')).toHaveText(/^1 \//);
+      await page.getByRole('button', { name: '下一页' }).tap();
       await expect(page.getByTestId('page-count')).toHaveText(/^2 \//);
     });
 
@@ -201,7 +207,7 @@ test.describe('Picture-book reader', () => {
       await page.waitForTimeout(400);
       await page.keyboard.press('ArrowRight');
       await expect(spoken).toHaveText(sentences[0].tokens[1].text);
-      await pressTwice(page, 'ArrowRight');
+      await turn(page, 'next');
       await expect(page.getByTestId('page-count')).toHaveText(/^2 \//);
     });
   });
