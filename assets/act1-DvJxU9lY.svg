@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Morning in a white-walled Bai courtyard below the Cangshan mountains: a young programmer opens a wooden window, a laptop waits on a courtyard table, and a far-off city skyline fades into the haze</title>
+  <defs>
+    <linearGradient id="n1sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ec3e6"/><stop offset=".7" stop-color="#d9ecf2"/><stop offset="1" stop-color="#fbeed2"/>
+    </linearGradient>
+    <linearGradient id="n1mtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f8fa6"/><stop offset="1" stop-color="#9bb5a4"/>
+    </linearGradient>
+    <linearGradient id="n1wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf8f1"/><stop offset="1" stop-color="#e3dccd"/>
+    </linearGradient>
+    <linearGradient id="n1win" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9b4"/><stop offset="1" stop-color="#f3c77a"/>
+    </linearGradient>
+    <linearGradient id="n1yard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9b896"/><stop offset="1" stop-color="#a6916b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#n1sky)"/>
+  <circle cx="660" cy="70" r="28" fill="#fff4cf"/><circle cx="660" cy="70" r="55" fill="#fff4cf" opacity=".3"/>
+  <!-- fading city skyline far left -->
+  <g fill="#a9b9c8" opacity=".45">
+    <rect x="20" y="150" width="22" height="70"/><rect x="46" y="128" width="18" height="92"/><rect x="68" y="160" width="26" height="60"/>
+    <rect x="98" y="140" width="16" height="80"/><rect x="118" y="168" width="24" height="52"/>
+  </g>
+  <!-- Cangshan with snow caps -->
+  <path d="M0 250 L60 235 L120 230 L240 110 L320 170 L430 80 L540 160 L640 100 L800 200 L800 260 L0 260 Z" fill="url(#n1mtn)"/>
+  <path d="M410 100 L430 80 L455 105 L440 100 L428 110 Z M225 125 L240 110 L258 128 L242 124 Z M625 112 L640 100 L660 116 L644 114 Z" fill="#f4f8fb"/>
+  <!-- courtyard ground -->
+  <rect x="0" y="330" width="800" height="120" fill="url(#n1yard)"/>
+  <g stroke="#b4a280" stroke-width="2" opacity=".6"><line x1="0" y1="370" x2="800" y2="370"/><line x1="0" y1="410" x2="800" y2="410"/></g>
+  <!-- Bai-style house: white wall, grey tile roof, upturned eaves -->
+  <rect x="300" y="190" width="440" height="145" fill="url(#n1wall)"/>
+  <path d="M270 196 Q290 186 300 168 L740 168 Q750 186 770 196 Q760 194 740 190 L300 190 Q280 194 270 196 Z" fill="#4c5258"/>
+  <path d="M300 168 L330 140 L710 140 L740 168 Z" fill="#5f666d"/>
+  <rect x="300" y="190" width="440" height="14" fill="#3d4f66" opacity=".75"/>
+  <g fill="none" stroke="#7d9ab8" stroke-width="2"><path d="M320 197 q10 -6 20 0 q10 6 20 0"/><path d="M680 197 q10 -6 20 0 q10 6 20 0"/></g>
+  <!-- open wooden window with programmer -->
+  <rect x="460" y="225" width="120" height="80" fill="url(#n1win)"/>
+  <g fill="#1f2a36">
+    <circle cx="520" cy="258" r="13"/><path d="M500 305 q0 -34 20 -34 q20 0 20 34 z"/>
+    <path d="M536 276 q20 -8 30 -26 l6 4 q-10 22 -32 30 z"/>
+  </g>
+  <path d="M460 225 L420 215 L420 315 L460 305 Z" fill="#8a5a34"/>
+  <path d="M580 225 L620 215 L620 315 L580 305 Z" fill="#8a5a34"/>
+  <g stroke="#6a4224" stroke-width="2"><path d="M430 230 v70 M440 228 v74 M450 226 v76 M590 226 v76 M600 228 v74 M610 230 v70"/></g>
+  <rect x="455" y="305" width="130" height="8" fill="#6a4224"/>
+  <!-- courtyard table with laptop and tea -->
+  <rect x="110" y="330" width="170" height="10" rx="3" fill="#7a5132"/>
+  <rect x="125" y="340" width="10" height="60" fill="#6a4224"/><rect x="255" y="340" width="10" height="60" fill="#6a4224"/>
+  <path d="M160 330 L176 296 L236 296 L224 330 Z" fill="#3a4450"/><path d="M168 326 L180 300 L230 300 L220 326 Z" fill="#8fc6e8"/>
+  <rect x="150" y="327" width="90" height="4" rx="2" fill="#5a6470"/>
+  <path d="M250 316 h18 v12 a9 5 0 0 1 -18 0 z" fill="#f4f1e8"/>
+  <!-- potted flowers -->
+  <path d="M40 360 h40 l-6 34 h-28 z" fill="#b86a3e"/>
+  <g fill="#e8577a"><circle cx="50" cy="346" r="7"/><circle cx="64" cy="338" r="7"/><circle cx="74" cy="350" r="6"/></g>
+  <g fill="#4f8a4a"><ellipse cx="56" cy="356" rx="14" ry="5"/></g>
+  <!-- birds -->
+  <g fill="none" stroke="#4c5d70" stroke-width="2"><path d="M560 120 q6 -6 12 0 q6 -6 12 0"/><path d="M600 100 q5 -5 10 0 q5 -5 10 0"/></g>
+</svg>

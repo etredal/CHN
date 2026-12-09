@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Split scene: on the left a yellow school bus outside a red-brick American school on a bright day; on the right an exhausted student slumped over a desk of books late at night</title>
+  <defs>
+    <linearGradient id="p10day" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4f2"/><stop offset="1" stop-color="#d8efff"/>
+    </linearGradient>
+    <linearGradient id="p10night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151a33"/><stop offset="1" stop-color="#262b4a"/>
+    </linearGradient>
+    <linearGradient id="p10bus" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#f2a900"/>
+    </linearGradient>
+    <radialGradient id="p10lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="p10right"><path d="M520 0 H800 V450 H440 Z"/></clipPath>
+  </defs>
+  <rect width="800" height="450" fill="url(#p10day)"/>
+  <circle cx="80" cy="60" r="30" fill="#fff3b0"/>
+  <path d="M120 40 q20 -16 40 0 q20 -10 30 6 h-70 z" fill="#fff" opacity=".9"/>
+  <!-- red brick school -->
+  <rect x="60" y="120" width="380" height="190" fill="#b5523e"/>
+  <path d="M190 120 L250 80 L310 120 Z" fill="#8a3a2c"/>
+  <rect x="248" y="40" width="4" height="44" fill="#777"/>
+  <rect x="252" y="42" width="30" height="18" fill="#3c5aa8"/><rect x="252" y="54" width="30" height="6" fill="#d33b2c"/>
+  <g fill="#f4f1ea"><rect x="200" y="200" width="12" height="110"/><rect x="230" y="200" width="12" height="110"/><rect x="258" y="200" width="12" height="110"/><rect x="288" y="200" width="12" height="110"/></g>
+  <rect x="192" y="190" width="116" height="12" fill="#f4f1ea"/>
+  <g fill="#cfe6f5" stroke="#f4f1ea" stroke-width="3">
+    <rect x="80" y="145" width="36" height="40"/><rect x="134" y="145" width="36" height="40"/><rect x="330" y="145" width="36" height="40"/><rect x="384" y="145" width="36" height="40"/>
+    <rect x="80" y="220" width="36" height="40"/><rect x="134" y="220" width="36" height="40"/><rect x="330" y="220" width="36" height="40"/><rect x="384" y="220" width="36" height="40"/>
+  </g>
+  <rect x="0" y="310" width="800" height="140" fill="#8fc46a"/>
+  <rect x="0" y="350" width="800" height="50" fill="#8a8a8a"/>
+  <!-- yellow school bus -->
+  <rect x="40" y="290" width="300" height="80" rx="12" fill="url(#p10bus)"/>
+  <rect x="300" y="310" width="60" height="60" rx="10" fill="url(#p10bus)"/>
+  <g fill="#cfe6f5"><rect x="58" y="302" width="40" height="28" rx="3"/><rect x="108" y="302" width="40" height="28" rx="3"/><rect x="158" y="302" width="40" height="28" rx="3"/><rect x="208" y="302" width="40" height="28" rx="3"/><rect x="262" y="302" width="34" height="50" rx="3"/><rect x="310" y="316" width="30" height="20" rx="3"/></g>
+  <rect x="40" y="342" width="320" height="6" fill="#222"/>
+  <g fill="#222"><circle cx="100" cy="372" r="18"/><circle cx="290" cy="372" r="18"/></g>
+  <g fill="#999"><circle cx="100" cy="372" r="7"/><circle cx="290" cy="372" r="7"/></g>
+  <!-- small kids heading home -->
+  <g fill="#3a4a6e"><circle cx="400" cy="330" r="9"/><rect x="393" y="340" width="14" height="30" rx="4"/><circle cx="425" cy="334" r="8"/><rect x="419" y="343" width="12" height="27" rx="4"/></g>
+  <!-- right panel: late night -->
+  <g clip-path="url(#p10right)">
+    <rect width="800" height="450" fill="url(#p10night)"/>
+    <circle cx="640" cy="300" r="170" fill="url(#p10lamp)"/>
+    <!-- clock near eleven -->
+    <circle cx="700" cy="80" r="34" fill="#e8e4d8" stroke="#0e1124" stroke-width="5"/>
+    <path d="M700 80 V54 M700 80 L688 64" stroke="#0e1124" stroke-width="4" stroke-linecap="round"/>
+    <rect x="480" y="330" width="320" height="16" fill="#6a4e36"/>
+    <rect x="520" y="346" width="14" height="104" fill="#4a3624"/><rect x="760" y="346" width="14" height="104" fill="#4a3624"/>
+    <!-- book piles -->
+    <g><rect x="700" y="300" width="70" height="30" fill="#5a8fc0"/><rect x="706" y="276" width="60" height="24" fill="#c05a5a"/><rect x="702" y="254" width="66" height="22" fill="#e2b04a"/><rect x="708" y="234" width="56" height="20" fill="#5aa080"/></g>
+    <rect x="560" y="318" width="110" height="12" fill="#efe6cf"/>
+    <!-- slumped student -->
+    <g fill="#0b0d1c">
+      <circle cx="632" cy="304" r="21"/>
+      <path d="M560 450 Q556 350 590 318 L640 312 Q676 318 664 330 L620 340 Q600 380 610 450 Z"/>
+      <path d="M592 316 Q630 296 676 312 L668 330 Q630 322 600 332 Z"/>
+    </g>
+    <g fill="#b9c3f0" opacity=".8"><circle cx="652" cy="270" r="3"/><circle cx="664" cy="254" r="4"/><circle cx="680" cy="236" r="5"/></g>
+  </g>
+  <path d="M520 0 L440 450" stroke="#f4f1ea" stroke-width="8"/>
+</svg>
